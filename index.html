@@ -618,7 +618,7 @@ async function iaGo(){const pedido=$('ia-text').value.trim();if(iaBusy)return;if
   const me=++iaRun;$('ia-text').blur();iaView('busy');$('ia-msg').textContent=`Desenhando “${pedido}”. Leva alguns segundos.`;
   let o;try{const r=await fetch('api/criar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pedido})});o=await r.json();if(o.imagem)iaPic=await img('data:image/jpeg;base64,'+o.imagem)}catch(e){o={erro:'falhou'}}
   if(me!==iaRun)return;
-  if(!o.imagem){iaView('ask');$('ia-msg').textContent=IAERR[o.erro]||IAERR.falhou;return}
+  if(!o.imagem){iaView('ask');$('ia-msg').textContent=(IAERR[o.erro]||IAERR.falhou)+(o.codigo?` (código ${o.codigo})`:'');return}
   $('ia-img').src=iaPic.src;iaView('done');$('ia-msg').textContent=o.restam>0?`Você ainda pode criar ${o.restam} ${o.restam===1?'imagem':'imagens'} hoje.`:'Esta foi a sua última imagem de hoje.'}
 $('ia-go').onclick=iaGo;$('ia-again').onclick=()=>{iaView('ask');$('ia-msg').textContent=''};
 $('ia-x').onclick=()=>$('d-ia').close();$('d-ia').addEventListener('close',()=>{iaRun++;iaBusy=false});

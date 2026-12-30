@@ -26,22 +26,26 @@ Otherwise: {"ok":true,"en":"<short plain English description of the subject, max
 Religious figures, animals, flowers, houses, food, people in general and professions are fine.`;
 
 async function interpretar(ai, pedido) {
-  let falha;
+  let falha = new Error('sem resposta');
   for (const modelo of TEXTO) {
     try {
       const r = await ai.run(modelo, { messages: [{ role: 'system', content: REGRAS }, { role: 'user', content: pedido }], max_tokens: 120, temperature: 0 });
       const t = r?.response ?? r?.choices?.[0]?.message?.content ?? '';
       const o = typeof t === 'object' ? t : JSON.parse((/\{[\s\S]*\}/.exec(t) || ['null'])[0]);
       if (o && o.ok === false) return { ok: false, why: String(o.why) };
+      falha = new Error('formato');
       if (o && o.ok === true && typeof o.en === 'string' && o.en.trim()) return { ok: true, en: o.en.trim().slice(0, 300) };
     } catch (e) {
       falha = e;
       if (acabou(e)) throw e;
     }
   }
-  throw falha || new Error('sem resposta');
+  throw falha;
 }
 const acabou = e => /4006|daily free allocation|neurons/i.test(String(e?.message || e));
+
+// Código curto para o suporte: etapa (T texto, I imagem) e o número do erro do Cloudflare ou o tipo.
+const codigo = (etapa, e) => etapa + (/\b(\d{4})\b/.exec(String(e?.message)) || [0, String(e?.message || e?.name || '').replace(/[^\w ]/g, '').slice(0, 24).trim().replace(/ /g, '-')])[1];
 
 export const onRequestGet = ({ request, env }) => json({ ativo: !!env.AI, restam: Math.max(0, POR_PESSOA - usadas(request)) });
 
@@ -59,19 +63,20 @@ export async function onRequestPost({ request, env }) {
   try { chave = await chaveRede(request); const c = await caches.default.match(chave); rede = c ? +(await c.text()) || 0 : 0; } catch {}
   if (rede >= POR_REDE) return json({ erro: 'limite', restam: 0 }, 429);
 
+  let etapa = 'T';
   try {
     const p = await interpretar(env.AI, pedido);
     if (!p.ok) return json({ erro: ['improprio', 'protegido'].includes(p.why) ? p.why : 'confuso' }, 422);
+    etapa = 'I';
     const r = await env.AI.run(IMAGEM, {
       prompt: `Simple flat cartoon illustration of ${p.en}. One single large centered subject, whole figure visible, thick dark outlines, solid flat colors, few colors, no shading, no gradients, no pattern, no text, plain pure white background, cute sticker style.`,
       steps: 4,
-      seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1,
     });
     if (!r?.image) throw new Error('sem imagem');
     try { await caches.default.put(chave, new Response(String(rede + 1), { headers: { 'cache-control': 'max-age=86400' } })); } catch {}
     return json({ imagem: r.image, restam: POR_PESSOA - n - 1 }, 200, { 'set-cookie': `ia=${hoje()}.${n + 1}; Path=/api; Max-Age=86400; HttpOnly; Secure; SameSite=Strict` });
   } catch (e) {
     console.log('criar:', String(e?.message || e));
-    return acabou(e) ? json({ erro: 'cota' }, 429) : json({ erro: 'falhou' }, 502);
+    return acabou(e) ? json({ erro: 'cota' }, 429) : json({ erro: 'falhou', codigo: codigo(etapa, e) }, 502);
   }
 }
