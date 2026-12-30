@@ -162,7 +162,7 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
 </section>
 </main>
 
-<dialog id="d-cut" aria-labelledby="ct"><h2 id="ct">O que você quer bordar?</h2>
+<dialog id="d-cut" aria-labelledby="ct"><h2 id="ct">Confira o recorte</h2>
   <div class="seg" id="what"><button data-w="1">Só a figura</button><button data-w="0">Foto inteira</button></div>
   <canvas id="cut"></canvas>
   <div class="seg" id="tool"><button data-t="ring">Circular</button><button data-t="del">Apagar</button><button data-t="add">Recuperar</button></div>
@@ -267,7 +267,7 @@ function generate(){
   // cada ponto fica com a cor que mais aparece nele; traços escuros finos têm preferência
   grid=new Uint8Array(W*H).fill(E);let dark=0;Q.forEach((q,i)=>{if(q[0]<Q[dark][0])dark=i});
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=new Array(P.length).fill(0);let c=0;for(let j=0;j<K;j++)for(let i=0;i<K;i++){const k=lbl[(y*K+j)*w+x*K+i];if(k!==E){v[k]++;c++}}
-    if(c<K*K*.5)continue;let b=0;v.forEach((n,i)=>{if(n>v[b])b=i});let dn=0,db=-1;v.forEach((n,i)=>{if(n&&Q[b][0]-Q[i][0]>.15){dn+=n;if(db<0||n>v[db])db=i}});if(dn>c*.36)b=db;grid[y*W+x]=b}
+    if(c<K*K*.5&&v[dark]<K*K*.28)continue;let b=0;v.forEach((n,i)=>{if(n>v[b])b=i});let dn=0,db=-1;v.forEach((n,i)=>{if(n&&Q[b][0]-Q[i][0]>.15){dn+=n;if(db<0||n>v[db])db=i}});if(dn>c*.36)b=db;grid[y*W+x]=b}
   tidy(Q);
   if(one){const lightFab=FAB[S.fab][1].reduce((a,b)=>a+b,0)>380,keep=lightFab?dark:P.length-1-dark;if(P.length>1){for(let i=0;i<grid.length;i++)if(grid[i]!==E&&grid[i]!==keep)grid[i]=254}dark=keep}
   if(o){const g=grid.slice();for(let i=0;i<g.length;i++)if(g[i]===E&&nb(i).some(j=>g[j]!==E))grid[i]=dark}
@@ -415,6 +415,18 @@ async function loadNet(url,on){const r=await fetch(url);if(!r.ok)throw Error('mo
         case'z':return tf.image.resizeBilinear(a,[o[2],o[3]],false,true);case'k':return tf.concat(o.slice(1).map(j=>T[j]),3);case'a':return tf.add(a,T[o[2]]);case's':return tf.sigmoid(a)}});
         for(const j of new Set(args(o)))if(last[j]===i)T[j].dispose();if(i%40===39)await tf.nextFrame()}
       const out=T[T.length-1],d=await out.data();out.dispose();return d}}}
+// fundo liso (desenhos): apaga só o que está ligado à borda, então o branco de dentro da figura fica
+function plain(im){const k=Math.min(1,480/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),N=w*h,c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});if(w<20||h<20)return null;
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h),L=new Array(N);for(let i=0;i<N;i++)L[i]=lab(d.data[i*4],d.data[i*4+1],d.data[i*4+2]);
+  const B=[];for(let x=0;x<w;x++)B.push(x,N-1-x);for(let y=1;y<h-1;y++)B.push(y*w,y*w+w-1);
+  const md=j=>B.map(i=>L[i][j]).sort((a,b)=>a-b)[B.length>>1],m=[md(0),md(1),md(2)],T=.065**2;if(B.filter(i=>d2(L[i],m)<T).length<B.length*.9)return null;
+  const near=(a,r)=>{const o=new Uint8Array(N);for(let i=0;i<N;i++)if(a[i]){const x=i%w,y=i/w|0;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)if(x+u>=0&&x+u<w&&y+v>=0&&y+v<h)o[i+v*w+u]=1}return o};
+  const fg=Uint8Array.from(L,l=>d2(l,m)<T?0:1),wall=near(fg,4),out=new Uint8Array(N),st=B.filter(i=>!wall[i]);st.forEach(i=>out[i]=1); // parede engrossada: fecha falhas pequenas do contorno
+  while(st.length){const i=st.pop(),x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&!out[j]&&!wall[j]){out[j]=1;st.push(j)}}
+  const bg=near(out,4);for(let i=0;i<N;i++)if(fg[i])bg[i]=0;
+  const seen=new Uint8Array(N),parts=[];for(let i=0;i<N;i++)if(!bg[i]&&!seen[i]){const q=[i],c=[];seen[i]=1;while(q.length){const j=q.pop(),x=j%w;c.push(j);for(const n of[x?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(n>=0&&n<N&&!bg[n]&&!seen[n]){seen[n]=1;q.push(n)}}parts.push(c)}
+  if(!parts.length)return null;const big=Math.max(...parts.map(p=>p.length));let n=0;for(let i=0;i<N;i++)d.data[i*4+3]=0;for(const p of parts)if(p.length>big*.004)for(const i of p){d.data[i*4+3]=255;n++}
+  if(n<N*.02||n>N*.93)return null;g.putImageData(d,0,0);const o=mk(im.width,im.height),t=o.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(c,0,0,o.width,o.height);return o}
 const n0=320;
 async function segment(q,run){ // q: região da foto; devolve máscara do tamanho da foto
   const c=mk(n0,n0),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,n0,n0);g.imageSmoothingQuality='high';g.drawImage(D.src,q.x,q.y,q.w,q.h,0,0,n0,n0);
@@ -439,7 +451,7 @@ const cmsg=t=>$('cut-msg').textContent=t;
 const TIP={ring:'Pegou a coisa errada? Circule com o dedo só o que você quer.',del:'Passe o dedo no que não deve ser bordado.',add:'Passe o dedo no que faltou para trazer de volta.'};
 function openCut(){$('d-cut').open||$('d-cut').showModal();cutSync();drawCut()}
 function cutSync(){press('what','w',D.whole?0:1);press('tool','t',D.tool);$('tool').hidden=D.whole;$('cut-undo').disabled=!D.un.length||D.busy;$('cut-ok').disabled=!!D.busy;if(!D.busy)cmsg(D.whole?'A foto toda vira bordado, com o fundo.':TIP[D.tool])}
-async function auto(poly){const me=D;D.busy=true;cutSync();cmsg('Procurando a figura…');let bad=false;
+async function auto(poly){const me=D;if(!poly){const m=plain(D.src);if(m){D.mask=m;cutSync();drawCut();return}}D.busy=true;cutSync();cmsg('Procurando a figura…');let bad=false;
   let q={x:0,y:0,w:D.src.width,h:D.src.height},lasso=null;
   if(poly){const X=poly.map(p=>p[0]),Y=poly.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),m=.06*Math.max(b-a,d-c);q.x=Math.max(0,a-m);q.y=Math.max(0,c-m);q.w=Math.min(D.src.width,b+m)-q.x;q.h=Math.min(D.src.height,d+m)-q.y;
     lasso=mk(D.src.width,D.src.height);const g=lasso.getContext('2d');g.lineJoin='round';g.lineWidth=m*.5;g.beginPath();poly.forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke()}
