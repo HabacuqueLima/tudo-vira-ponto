@@ -11,6 +11,10 @@ App que transforma uma imagem em modelo de ponto cruz: recorta a figura, reduz p
 - `functions/api/criar.js`: cria imagens com IA (Cloudflare Workers AI). O limite por pessoa fica em `POR_PESSOA`, no começo do arquivo.
 - `wrangler.toml`: configuração do Cloudflare, que liga a IA. O `name` precisa ser igual ao nome do projeto no Pages.
 
+## Idiomas
+
+Português quando o navegador está em português; inglês nos demais. A pessoa pode trocar no topo da página. As traduções ficam em `const EN`, no `index.html`. Para forçar um idioma no link: `?lang=en` ou `?lang=pt`.
+
 ## Publicar no Cloudflare Pages
 
 1. Conecte este repositório no Cloudflare Pages.

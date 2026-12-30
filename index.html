@@ -48,7 +48,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--act);flex:none;ma
 header{background:#fff;color:var(--red);padding:16px max(16px,calc(50vw - 604px)) 0}
 header .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{font:600 clamp(32px,7vw,46px)/1.05 "Pixelify Sans",Figtree,sans-serif}
-.brand{width:100%}.brand p{font-size:18px;color:var(--ink);margin-top:4px}
+.brand{width:100%;position:relative}#lang{position:absolute;right:0;top:-6px;border:0;background:none;min-height:44px;padding:0 0 0 10px;font-size:15px;color:var(--act);text-decoration:underline;text-underline-offset:3px}.brand p{font-size:18px;color:var(--ink);margin-top:4px}
 #ia{flex:1 1 100%;background:#fff6db;border-color:#eccf7c;color:var(--ink)}
 .s1{width:100%;color:var(--ink);margin-bottom:-4px}
 .pick{flex-wrap:wrap;display:flex;gap:8px;flex:1 1 300px;max-width:440px}
@@ -59,7 +59,7 @@ h1{font:600 clamp(32px,7vw,46px)/1.05 "Pixelify Sans",Figtree,sans-serif}
 </style>
 <header>
   <div class="in">
-    <div class="brand"><h1>Tudo Vira Ponto</h1><p>Sua imagem vira modelo de ponto cruz</p></div>
+    <div class="brand"><button id="lang"></button><h1>Tudo Vira Ponto</h1><p>Sua imagem vira modelo de ponto cruz</p></div>
     <h2 class="s1">1. Escolha a sua imagem</h2>
     <div class="pick">
       <label class="btn">Tirar foto<input class="vh" type="file" id="cam-file" accept="image/*" capture="environment"></label>
@@ -194,12 +194,58 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
 
 <script>
 {
+// Idioma: português se o navegador estiver em português; inglês nos demais. A escolha manual fica guardada.
+const LANG=(()=>{let v=new URLSearchParams(location.search).get('lang');try{v=v||localStorage.getItem('idioma')}catch(e){}return v==='pt'||v==='en'?v:/^pt/i.test(navigator.languages?.[0]||navigator.language||'pt')?'pt':'en'})();
+const INCH=LANG==='en'&&/-US\b/i.test(navigator.languages?.[0]||navigator.language||'');
+const EN={
+'Sua imagem vira modelo de ponto cruz':'Turn any picture into a cross stitch pattern','1. Escolha a sua imagem':'1. Choose your picture','Tirar foto':'Take a photo','Escolher imagem':'Choose a picture','Criar com IA':'Create with AI',
+'Dica:':'Tip:','desenhos e ilustrações funcionam melhor. Se for foto, escolha uma bem clara, com a figura grande.':'drawings and illustrations work best. If you use a photo, pick a bright one with a large subject.',
+'Modelo':'Pattern','Bordado':'Stitched','Gráfico':'Chart','Foto':'Picture','Visualização do modelo':'Pattern preview','Diminuir':'Zoom out','Aumentar':'Zoom in','Corrigir pontos':'Edit stitches','Pronto':'Done','Desfazer':'Undo',
+'Esta ovelha é só um exemplo. Escolha a sua imagem lá em cima.':'This sheep is just an example. Choose your own picture above.','Abrir meu último modelo':'Open my last pattern',
+'2. Ajuste como quiser':'2. Adjust it your way','Tamanho do bordado':'Finished size','Quantas cores de linha':'Number of thread colors','Menos cores':'Fewer colors','Mais cores':'More colors','Nome ou frase embaixo (se quiser)':'Name or phrase below (optional)','Exemplo: Maria Clara':'Example: Emma Rose','Contorno escuro':'Dark outline','Mudar o recorte da imagem':'Change the cutout',
+'3. Abra o seu modelo':'3. Open your pattern','Abrir modelo':'Open pattern','Como bordar, passo a passo':'How to stitch, step by step','Salvar foto do bordado':'Save stitched picture',
+'Linhas para comprar':'Threads to buy','Os números são da marca DMC. Toque em uma cor para trocar ou para não bordar.':'Numbers are DMC brand threads. Tap a color to change it or leave it unstitched.',
+'Trocar o tecido':'Change the fabric','Tipo':'Type','Cor':'Color','Aida 11 (pontos grandes, 3 fios)':'11-count Aida (large stitches, 3 strands)','Aida 14 (o mais comum, 2 fios)':'14-count Aida (most common, 2 strands)','Aida 16 (pontos pequenos, 2 fios)':'16-count Aida (small stitches, 2 strands)','Aida 18 (pontos bem pequenos, 2 fios)':'18-count Aida (very small stitches, 2 strands)',
+'Use imagens suas ou que você tem permissão para usar. As cores na tela são aproximadas; confira na cartela antes de comprar. Sua foto fica só neste aparelho; na criação com IA, só o texto do pedido é enviado. Cores: craft-color-codes, por':'Use pictures you own or have permission to use. Screen colors are approximate; check a thread color card before buying. Your photo stays on this device; when you create with AI, only your text is sent. Colors: craft-color-codes, by','(CC BY 4.0). Recorte:':'(CC BY 4.0). Cutout:',
+'Gostou? Me pague um café':'Enjoying it? Buy me a coffee','O app é gratuito. Se ele ajudou você, qualquer valor é bem-vindo.':'This app is free. If it helped you, any amount is welcome.','Pagar com cartão (Buy Me a Coffee)':'Open Buy Me a Coffee',
+'Confira o recorte':'Check the cutout','Só a figura':'Subject only','Foto inteira':'Whole picture','Circular':'Circle','Apagar':'Erase','Recuperar':'Restore','Criar modelo':'Create pattern',
+'Não bordar: usar o fundo do tecido':'Don’t stitch: let the fabric show','Juntar com a cor mais parecida':'Merge with the closest color','Trocar por outra linha':'Change to another thread','Fechar':'Close',
+'O que você quer bordar?':'What do you want to stitch?','Exemplo: gatinho com laço rosa':'Example: kitten with a pink bow','Ou toque em uma ideia:':'Or tap an idea:','Imagem criada pela IA':'Picture created by AI','Criar imagem':'Create picture','Criando…':'Creating…','Usar esta imagem':'Use this picture','Criar outra':'Create another','Só o que você escrever é enviado para a IA. Evite personagens famosos.':'Only what you type is sent to the AI. Avoid famous characters.',
+'Como bordar':'How to stitch','Entendi':'Got it','Seu modelo':'Your pattern','PDF para imprimir':'PDF to print','Segure a imagem para salvar':'Press and hold the picture to save it',
+'branco':'white','cinza muito claro':'very light gray','cinza claro':'light gray','cinza':'gray','cinza escuro':'dark gray','preto':'black',' muito claro':'very light ',' claro':'light ',' muito escuro':'very dark ',' escuro':'dark ',
+'rosa':'pink','bordô':'burgundy','vermelho':'red','vinho':'wine','bege':'beige','marrom':'brown','pêssego':'peach','laranja':'orange','ferrugem':'rust','laranja-amarelado':'golden orange','creme':'cream','cáqui':'khaki','amarelo':'yellow','mostarda':'mustard','amarelo-esverdeado':'yellow green','verde-oliva':'olive green','verde':'green','verde-água':'sea green','turquesa':'turquoise','azul':'blue','lilás':'lilac','violeta':'violet','roxo':'purple',
+'Branco':'White','Cru':'Ecru','Azul-claro':'Light blue','Verde-claro':'Light green','Vermelho':'Red','Azul-marinho':'Navy','Preto':'Black',
+'fácil':'easy','médio':'medium','difícil':'hard','Nível {}, {} cruzinhas.':'Level: {}, {} stitches.','Para facilitar, diminua o tamanho ou as cores.':'To make it easier, reduce the size or the colors.',
+', quase igual ao tecido':', almost the same as the fabric','meadas':'skeins','meada':'skein','ponto':'stitch','pontos':'stitches','fica no fundo do tecido':'left as fabric','Bordar':'Stitch it','sem ponto':'no stitch',
+'Escolha a cor e passe o dedo nos pontos.':'Pick a color and drag your finger over the stitches.','Cada quadradinho é uma cruzinha.':'Each square is one cross stitch.','Aproxime para ver os fios.':'Zoom in to see the threads.','Modelo refeito sem as suas correções.':'Pattern rebuilt without your edits.',
+'Não consegui abrir esta imagem. Tente uma foto em JPG ou PNG.':'I couldn’t open this picture. Try a JPG or PNG.','Pegou a coisa errada? Circule com o dedo só o que você quer.':'Wrong part selected? Draw a circle around just what you want.','Passe o dedo no que não deve ser bordado.':'Rub over anything that should not be stitched.','Passe o dedo no que faltou para trazer de volta.':'Rub over missing parts to bring them back.','A foto toda vira bordado, com o fundo.':'The whole picture will be stitched, background included.',
+'Procurando a figura…':'Looking for the subject…','Recortando…':'Cutting out…','Preparando o recorte, só na primeira vez: {}%':'Getting the cutout tool ready, first time only: {}%','Fiquei só com a área que você circulou. Ajuste com Apagar.':'I kept just the area you circled. Use Erase to adjust it.','Não achei a figura sozinho. Circule com o dedo o que você quer bordar.':'I couldn’t find the subject. Draw a circle around what you want to stitch.','Não sobrou nada para bordar. Use Recuperar ou Desfazer.':'There is nothing left to stitch. Use Restore or Undo.',
+'{}: coluna {}, linha {}':'{}: column {}, row {}','Sem ponto':'No stitch','Pontos passados para DMC {}.':'Stitches moved to DMC {}.','Cor trocada para DMC {}.':'Color changed to DMC {}.',
+'{} pronto.':'{} is ready.','Este aplicativo não deixou salvar o PDF. Abra a página no navegador do celular, ou salve a imagem.':'This app didn’t allow saving the PDF. Open the page in your phone’s browser, or save the picture.','Preparando o arquivo…':'Preparing the file…','O arquivo não foi salvo.':'The file was not saved.','Não consegui salvar o arquivo. Tente de novo.':'I couldn’t save the file. Try again.','bordado-ponto-cruz.jpg':'cross-stitch.jpg','modelo-ponto-cruz.pdf':'cross-stitch-pattern.pdf',
+'Ache o meio do tecido':'Find the center of the fabric','Dobre o tecido ao meio duas vezes. O meio é onde as dobras se cruzam. Comece a bordar por ali.':'Fold the fabric in half twice. The center is where the folds cross. Start stitching there.',
+'Separe os fios':'Separate the strands','A linha vem com 6 fios juntos. Corte um pedaço de uns 45 cm e use só ':'Embroidery thread comes as 6 strands together. Cut a piece about 45 cm (18 in) long and use only ',' fios na agulha.':' strands in the needle.',
+'Faça a cruzinha':'Make the cross','Suba a agulha no furo 1 e desça no 2. Suba no 3 e desça no 4. Não dê nó: deixe uma pontinha atrás e prenda com os primeiros pontos.':'Come up at hole 1 and go down at 2. Come up at 3 and go down at 4. Don’t tie a knot: leave a short tail at the back and catch it under your first stitches.',
+'Siga em fileira':'Work in rows','Vá fazendo só a primeira perna de cada cruzinha. Depois volte fazendo a segunda. A perna de cima fica sempre para o mesmo lado.':'Stitch only the first leg of each cross along the row. Then come back making the second. The top leg should always slant the same way.',
+'Leia o gráfico':'Read the chart','Cada quadradinho é uma cruzinha. O símbolo mostra qual linha usar. As duas linhas azuis mostram o meio do desenho.':'Each square is one cross stitch. The symbol shows which thread to use. The two blue lines mark the center of the design.',
+'Você vai precisar de: tecido Aida {}, as linhas da lista, agulha sem ponta nº {}, tesoura e, se quiser, um bastidor.':'You will need: {}-count Aida fabric, the threads on the list, a size {} tapestry needle, scissors and, if you like, an embroidery hoop.',
+'Modelo de ponto cruz':'Cross stitch pattern','{} ({} × {} pontos em Aida {}). {}':'{} ({} × {} stitches on {}-count Aida). {}','Corte o tecido ({}) com {}. Borde com {} fios, começando pelo meio.':'Cut the fabric ({}) to {}. Stitch with {} strands, starting from the center.','Linha DMC':'DMC thread','Pontos':'Stitches','Meadas':'Skeins','Gráfico, parte {} de {}: colunas {} a {}':'Chart, part {} of {}: columns {} to {}',
+'Toque em uma página para aumentar.':'Tap a page to enlarge it.',' Para guardar, segure o dedo sobre a página e escolha salvar.':' To keep it, press and hold a page and choose save.','Página {} do modelo':'Pattern page {}','PDF salvo.':'PDF saved.','O PDF não foi salvo.':'The PDF was not saved.','Não deu para salvar o PDF aqui. Segure o dedo sobre cada página e escolha salvar.':'The PDF couldn’t be saved here. Press and hold each page and choose save.',
+'Gatinho com laço':'Kitten with a bow','Vaso de girassol':'Sunflower in a pot','Passarinho no galho':'Bird on a branch','Casinha com jardim':'Cottage with a garden',
+'Esse pedido não dá para fazer aqui. Tente outra ideia.':'I can’t make that one here. Try another idea.','Não dá para usar personagens, marcas ou pessoas famosas. Descreva de outro jeito, como “ratinho de vestido vermelho”.':'Famous characters, brands and people can’t be used. Describe it another way, like “little mouse in a red dress”.','Não entendi o pedido. Escreva o que quer ver no desenho, como “coelho com cenoura”.':'I didn’t understand that. Write what you want to see in the drawing, like “rabbit with a carrot”.','Você já criou as 15 imagens de hoje. Volte amanhã ou escolha uma imagem sua.':'You have already created today’s 15 pictures. Come back tomorrow or choose your own picture.','As criações de hoje acabaram para todo mundo. Volte amanhã ou escolha uma imagem sua.':'Today’s creations have run out for everyone. Come back tomorrow or choose your own picture.','A IA não respondeu agora. Espere um pouquinho e tente de novo.':'The AI didn’t answer. Wait a moment and try again.',
+'Escreva o que você quer bordar.':'Write what you want to stitch.','Desenhando “{}”. Leva alguns segundos.':'Drawing “{}”. It takes a few seconds.',' (código {})':' (code {})','Você ainda pode criar {} {} hoje.':'You can still create {} {} today.','imagem':'picture','imagens':'pictures','Esta foi a sua última imagem de hoje.':'That was your last picture for today.','Pronto: DMC {} não vai ser bordada. Ali fica o fundo do tecido.':'Done: DMC {} won’t be stitched. The fabric will show there.','Não consegui abrir o último modelo.':'I couldn’t open your last pattern.'
+};
+// tr('texto') ou tr`texto ${valor}`: devolve o texto no idioma da pessoa
+const tr=(s,...v)=>{const k=typeof s==='string'?s:s.join('{}');let i=0;return(LANG==='en'?EN[k]??k:k).replace(/\{\}/g,m=>i<v.length?v[i++]:m)};
+if(LANG==='en'){document.documentElement.lang='en';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),all=[];while(w.nextNode())if(!/^(STYLE|SCRIPT)$/.test(w.currentNode.parentNode.nodeName))all.push(w.currentNode);
+  for(const n of all){const k=n.data.trim();if(EN[k])n.data=n.data.replace(k,()=>EN[k])}
+  for(const e of document.querySelectorAll('[aria-label],[placeholder],[alt]'))for(const a of['aria-label','placeholder','alt']){const k=e.getAttribute(a);if(EN[k])e.setAttribute(a,EN[k])}}
 // Apoio: troque aqui o link do Buy Me a Coffee e a chave Pix.
 const CAFE='https://buymeacoffee.com/cafecanela',PIX='61ee268f-f42a-461d-bfce-4e7c67818435';
 const DMC='3713:ffe2e2 761:ffc9c9 760:f5adad 3712:f18787 3328:e36d6d 347:bf2d2d 353:fed7cc 352:fd9c97 351:e96a67 350:e04848 349:d21035 817:bb051f 3708:ffcbd5 3706:ffadbc 3705:ff7992 3801:e74967 666:e31d42 321:c72b3b 304:b71f33 498:a7132b 816:970b23 815:87071f 814:7b001b 894:ffb2bb 893:fc90a2 892:ff798c 891:ff5773 818:ffdfd9 957:fdb5b5 956:ff9191 309:c12041 963:ffd7d7 3716:ffbdbd 962:e68a8a 961:cf7373 3833:ea8699 3832:db556e 3831:b32f48 777:913546 819:ffeeeb 3326:fbadb4 776:fcb0b9 899:f27688 335:ee546e 326:b33b4b 151:f0ced4 3354:e4a6ac 3733:e8879b 3731:da6783 3350:bc4365 150:ab0249 3689:fbbfc2 3688:e7a9ac 3687:c96b70 3803:ab3357 3685:881531 605:ffc0cd 604:ffb0be 603:ffa4be 602:e24874 601:d1286a 600:cd2f63 3806:ff8cae 3805:f3478b 3804:e02876 3609:f4aed5 3608:ea9cc4 3607:c54989 718:9c2462 917:9b1359 915:820043 225:ffdfd5 224:ebb7af 152:e2a099 223:cc847c 3722:bc6c64 3721:a14b51 221:883e43 778:dfb3bb 3727:dba9b2 316:b7737f 3726:9b5b66 315:814952 3802:714149 902:822637 3743:d7cbd3 3042:b79da7 3041:956f7c 3740:785762 3836:ba91aa 3835:946083 3834:72375d 154:572433 211:e3cbe3 210:c39fc3 209:a37ba7 208:835b8b 3837:6c3a6e 327:633666 153:e6ccd9 554:dbb3cb 553:a3638b 552:803a6b 550:5c184e 3747:d3d7ed 341:b7bfdd 156:a3aed1 340:ada7c7 155:9891b6 3746:776b98 333:5c5478 157:bbc3d9 794:8f9cc1 793:707da2 3807:60678c 792:555b7b 158:4c526e 791:464563 3840:b0c0da 3839:7b8eab 3838:5c7294 800:c0ccde 809:94a8c6 799:748eb6 798:466a8e 797:13477d 796:11416d 820:0e365c 162:dbecf5 827:bddded 813:a1c2d7 826:6b9ebf 825:4781a5 824:396987 996:30c2ec 3843:14aad0 995:2696b6 3846:06e3e6 3845:04c4ca 3844:12aeba 159:c7cad7 160:999fb7 161:7880a4 3756:eefcfc 775:d9ebf1 3841:cddfed 3325:b8d2e6 3755:93b4ce 334:739fc1 322:5a8fb8 312:35668b 803:2c597c 336:253b73 823:213063 939:1b2853 3753:dbe2e9 3752:c7d1db 932:a2b5c6 931:6a859e 930:455c71 3750:384c5e 828:c5e8ed 3761:acd8e2 519:7eb1c8 518:4f93a7 3760:3e85a2 517:3b768f 3842:32667c 311:1c5066 747:e5fcfd 3766:99cfd9 807:64abba 806:3d95a5 3765:347f8c 3811:bce3e6 598:90c3cc 597:5ba3b3 3810:488e9a 3809:3f7c85 3808:366970 928:dde3e3 927:bdcbcb 926:98aeae 3768:657f7f 924:566a6a 3849:52b3a4 3848:559392 3847:347d75 964:a9e2d8 959:59c7b4 958:3eb6a1 3812:2f8c84 3851:49b3a1 943:3d9384 3850:378477 993:90c0b4 992:6fae9f 3814:508b7d 991:477b6e 966:b9d7c0 564:a7cdaf 563:8fc098 562:53976a 505:338362 3817:99c3aa 3816:65a57d 163:4d8361 3815:477759 561:2c6a45 504:c4decc 3813:b2d4bd 503:7bac94 502:5b9071 501:396f52 500:044d33 955:a2d6ad 954:88ba91 913:6dab77 912:1b9d6b 911:189065 910:187e56 909:156f49 3818:115a3b 369:d7edcc 368:a6c298 320:69885a 367:617a52 319:205f2e 890:174923 164:c8d8b8 989:8da675 988:738b5b 987:587141 986:405230 772:e4ecd4 3348:ccd9b1 3347:71935c 3346:406a3a 3345:1b5915 895:1b5300 704:9ecf34 703:7bb547 702:47a72f 701:3f8f29 700:07731b 699:056517 907:c7e666 906:7fb335 905:628a28 904:557822 472:d8e498 471:aebf79 470:94ab4f 469:72843c 937:627133 936:4c5826 935:424d21 934:313919 523:abb197 3053:9ca482 3052:889268 3051:5f6648 524:c4cdac 522:969e7e 520:666d4f 3364:83975f 3363:728256 3362:5e6b47 165:eff4a4 3819:e0e868 166:c0c840 581:a7ae38 580:888d33 734:c7c077 733:bcb34c 732:948c36 731:938b37 730:827b30 3013:b9b982 3012:a6a75d 3011:898a58 372:ccb784 371:bfa671 370:b89d64 834:dbbe7f 833:c8ab6c 832:bd9b51 831:aa8f56 830:8d784b 829:7e6b42 613:dcc4aa 612:bc9a78 611:967656 610:796047 3047:e7d6c1 3046:d8bc9a 3045:bc966a 167:a77c49 746:fcfcee 677:f5eccb 422:c69f7b 3828:b78b61 420:a07042 869:835e39 728:e4b468 783:ce9124 782:ae7720 781:a26d20 780:94631a 676:e5ce97 729:d0a53e 680:bc8d0e 3829:a98204 3822:f6dc98 3821:f3ce75 3820:dfb65f 3852:cd9d37 445:fffb8b 307:fded54 973:ffe300 444:ffd600 3078:fdf9cd 727:fff1af 726:fdd755 725:ffc840 972:ffb515 745:ffe9ad 744:ffe793 743:fed376 742:ffbf57 741:ffa32b 740:ff8b00 970:f78b13 971:f67f00 947:ff7b4d 946:eb6307 900:d15807 967:ffded5 3824:fecdc2 3341:fcab98 3340:ff836f 608:fd5d35 606:fa3203 951:ffe2cf 3856:ffd3b5 722:f7976f 721:f27842 720:e55c1f 3825:fdbd96 922:e27323 921:c66218 920:ac5414 919:a64510 918:82340a 3770:ffeee3 945:fbd5bb 402:f7a777 3776:cf7939 301:b35f2b 400:8f430f 300:6f2f00 3823:fffde3 3855:fad396 3854:f2af68 3853:f29746 3827:f7bb77 977:dc9c56 976:c28142 3826:ad7239 975:914f12 948:fee7da 754:f7cbbf 3771:f4bba9 758:eeaa9b 3778:d98978 356:c56a5b 3830:b95544 355:984436 3777:863022 3779:f8cac8 3859:ba8b7c 3858:964a3f 3857:68251a 3774:f3e1d7 950:eed3c4 3064:c48e70 407:bb8161 3773:b67552 3772:a06c50 632:875539 453:d7cecb 452:c0b3ae 451:917b73 3861:a68881 3860:7d5d57 779:624b45 712:fffbef 739:f8e4c8 738:eccc9e 437:e4bb8e 436:cb9051 435:b87748 434:985e33 433:7a451f 801:653919 898:492a13 938:361f0e 3371:1e1108 543:f2e3ce 3864:cbb69c 3863:a4835c 3862:8a6e4e 3031:4b3c2a B5200:ffffff Blanc:fcfbf8 3865:f9f7f1 Ecru:f0eada 822:e7e2d3 644:ddd8cb 642:a49878 640:857b61 3787:625d50 3021:4f4b41 3024:ebeae7 3023:b1aa97 3022:8e9078 535:636458 3033:e3d8cc 3782:d2bca6 3032:b39f8b 3790:7f6a55 3781:6b5743 3866:faf6f0 842:d1baa1 841:b69b7e 840:9a7c5c 839:675541 838:594937 3072:e6e8e8 648:bcb4ac 647:b0a69c 646:877d73 645:6e655c 844:484848 762:ececec 415:d3d3d6 318:ababab 414:8c8c8c 168:d1d1d1 169:848484 317:6c6c6c 413:565656 3799:424242 310:000000 01:e3e3e6 02:d7d7d8 03:b8b8bb 04:aeaeb1 05:e3ccbe 06:dcc6b8 07:8f7b6e 08:6a5046 09:55200e 10:edfed9 11:e2edb5 12:cdd99a 13:bff6e0 14:d0fbb2 15:d1eda4 16:c9c258 17:e5e272 18:d9d56d 19:f7c95f 20:f7af93 21:d79982 22:bc604e 23:ede2ed 24:e0d7ee 25:dad2e9 26:d7cae6 27:f0eef9 28:9086a9 29:674076 30:7d77a5 31:50518d 32:4d2e8a 33:9c599e 34:7d3064 35:46052d'.split(' ').map(s=>{const [c,h]=s.split(':');const rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return{c,h:'#'+h,rgb}});
 const SYM=[...'●■▲★×○+H▼#◆△□E◇A☆T▽4Z7K'];
 const $=i=>document.getElementById(i),qa=(s,r=document)=>[...r.querySelectorAll(s)];
-const nf=(n,d=0)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(n,d=0)=>n.toLocaleString(LANG==='en'?'en':'pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const E=255;
@@ -212,7 +258,7 @@ function lab(r,g,b){r=lin[r];g=lin[g];b=lin[b];
 const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 DMC.forEach(d=>{d.lab=lab(...d.rgb);d.n=nome(d.lab)});
 function nome([L,a,b]){const C=Math.hypot(a,b)/1.4,h=(Math.atan2(b,a)*180/Math.PI+360)%360;
-  if(C<.022)return L>.955?'branco':L>.85?'cinza muito claro':L>.7?'cinza claro':L>.5?'cinza':L>.25?'cinza escuro':'preto';
+  if(C<.022)return tr(L>.955?'branco':L>.85?'cinza muito claro':L>.7?'cinza claro':L>.5?'cinza':L>.25?'cinza escuro':'preto');
   let n;const t=L>.86?' muito claro':L>.74?' claro':L<.36?' muito escuro':L<.5?' escuro':'';
   if(h<12||h>=345)n=L>.58?'rosa':'bordô';else if(h<33)n=L>.68?'rosa':L>.45&&C>.12?'vermelho':'vinho';
   else if(h<68)n=C<.075?(L>.75?'bege':'marrom'):L>.8?'pêssego':L>.6?'laranja':C>.13?'ferrugem':'marrom';
@@ -220,7 +266,7 @@ function nome([L,a,b]){const C=Math.hypot(a,b)/1.4,h=(Math.atan2(b,a)*180/Math.P
   else if(h<112)n=C<.06?(L>.82?'creme':'cáqui'):L>.72?'amarelo':'mostarda';
   else if(h<128)n=L>.8?'amarelo-esverdeado':'verde-oliva';else if(h<165)n='verde';else if(h<200)n='verde-água';else if(h<232)n='turquesa';
   else if(h<282)n='azul';else if(h<312)n=L>.6?'lilás':'violeta';else n=L>.7?'lilás':'roxo';
-  return n+t}
+  return LANG==='en'?(t&&EN[t])+EN[n]:n+t}
 const ink=rgb=>.299*rgb[0]+.587*rgb[1]+.114*rgb[2]>140?'#000':'#fff';
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const css=a=>`rgb(${a.join()})`;
@@ -383,20 +429,21 @@ const cell=()=>25.4/S.count;
 const strands=()=>S.count<14?3:2;
 const skeins=n=>Math.max(1,Math.ceil(n*4.83*cell()*strands()*1.35/48000)); // meada: 8 m x 6 fios
 const cm=n=>nf(n*cell()/10,1);
+const dim=(w,h)=>INCH?`${nf(w/S.count,1)} × ${nf(h/S.count,1)} in`:`${cm(w)} × ${cm(h)} cm`;
 
-function effort(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length,lv=t<=1500&&u<=8?'fácil':t<=4000&&u<=14?'médio':'difícil';return{lv,line:`Nível ${lv}, ${nf(t)} cruzinhas.`}}
+function effort(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length,lv=t<=1500&&u<=8?'fácil':t<=4000&&u<=14?'médio':'difícil';return{lv,line:tr`Nível ${tr(lv)}, ${nf(t)} cruzinhas.`}}
 function press(id,at,v){qa('button',$(id)).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[at])===String(v)))}
 const likeFab=d=>d2(d.lab,lab(...FAB[S.fab][1]))<.0064;
 function panel(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length;
-  $('facts').innerHTML=`<b>${cm(W)} × ${cm(H)} cm</b><p>${effort().line}</p>${effort().lv==='difícil'?'<p>Para facilitar, diminua o tamanho ou as cores.</p>':''}`;
-  $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}${likeFab(d)?', quase igual ao tecido':''}</span></span><span class="r"><b>${m} ${m>1?'meadas':'meada'}</b><span class="dim">${nf(n)} ${n===1?'ponto':'pontos'}</span></span></button></li>`}).join('')+S.skip.map(c=>{const d=DMC.find(d=>d.c===c);return`<li><button data-skip="${c}"><span class="sw" style="background:${d.h}"></span><span><b>${d.n[0].toUpperCase()+d.n.slice(1)}</b><span class="dim">fica no fundo do tecido</span></span><span class="r" style="color:var(--act)">Bordar</span></button></li>`}).join('');
-  $('chips').innerHTML=`<button data-i="${E}" aria-pressed="${cur===E}" style="font-size:13px;line-height:1.1">sem ponto</button>`+pal.map((p,i)=>{const d=DMC[p.d];return`<button data-i="${i}" aria-pressed="${cur===i}" aria-label="DMC ${d.c}, ${d.n}" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</button>`}).join('');
+  $('facts').innerHTML=`<b>${dim(W,H)}</b><p>${effort().line}</p>${effort().lv==='difícil'?`<p>${tr('Para facilitar, diminua o tamanho ou as cores.')}</p>`:''}`;
+  $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}${likeFab(d)?tr(', quase igual ao tecido'):''}</span></span><span class="r"><b>${m} ${m>1?tr('meadas'):tr('meada')}</b><span class="dim">${nf(n)} ${n===1?tr('ponto'):tr('pontos')}</span></span></button></li>`}).join('')+S.skip.map(c=>{const d=DMC.find(d=>d.c===c);return`<li><button data-skip="${c}"><span class="sw" style="background:${d.h}"></span><span><b>${d.n[0].toUpperCase()+d.n.slice(1)}</b><span class="dim">${tr('fica no fundo do tecido')}</span></span><span class="r" style="color:var(--act)">${tr('Bordar')}</span></button></li>`}).join('');
+  $('chips').innerHTML=`<button data-i="${E}" aria-pressed="${cur===E}" style="font-size:13px;line-height:1.1">${tr('sem ponto')}</button>`+pal.map((p,i)=>{const d=DMC[p.d];return`<button data-i="${i}" aria-pressed="${cur===i}" aria-label="DMC ${d.c}, ${d.n}" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</button>`}).join('');
   $('sample').hidden=!sample;$('resume').hidden=!sample||!saved;$('recut').hidden=sample}
-function sync(){qa('button',$('lev')).forEach(b=>b.textContent=Math.round(b.dataset.n*cell()/10)+' cm');if($('text')!==document.activeElement)$('text').value=S.text||'';$('count').value=S.count;$('line').checked=S.line;$('line-w').hidden=whole;$('cols').value=S.cols;$('cols-o').textContent=S.cols;press('lev','n',S.size);press('fabs','f',S.fab);$('undo').hidden=!stack.length}
+function sync(){qa('button',$('lev')).forEach(b=>b.textContent=INCH?nf(b.dataset.n/S.count,1)+' in':Math.round(b.dataset.n*cell()/10)+' cm');if($('text')!==document.activeElement)$('text').value=S.text||'';$('count').value=S.count;$('line').checked=S.line;$('line-w').hidden=whole;$('cols').value=S.cols;$('cols-o').textContent=S.cols;press('lev','n',S.size);press('fabs','f',S.fab);$('undo').hidden=!stack.length}
 const say=t=>$('msg').textContent=t;
-const hint=()=>say(tab==='chart'?(pen?'Escolha a cor e passe o dedo nos pontos.':'Cada quadradinho é uma cruzinha.'):tab==='sim'?'Aproxime para ver os fios.':'');
+const hint=()=>say(tab==='chart'?(pen?tr('Escolha a cor e passe o dedo nos pontos.'):tr('Cada quadradinho é uma cruzinha.')):tab==='sim'?tr('Aproxime para ver os fios.'):'');
 function all(refit){build();sync();panel();if(refit)fit();draw();save()}
-let tm;function regen(){sync();clearTimeout(tm);tm=setTimeout(()=>{const lost=edited;if(lost)push();if(!generate())return;all(true);lost?say('Modelo refeito sem as suas correções.'):hint()},60)}
+let tm;function regen(){sync();clearTimeout(tm);tm=setTimeout(()=>{const lost=edited;if(lost)push();if(!generate())return;all(true);lost?say(tr('Modelo refeito sem as suas correções.')):hint()},60)}
 const snap=()=>({W,H,grid:grid.slice(),pal:pal.map(p=>({...p})),S:{...S},R:{...R},edited});
 function push(){stack.push(snap());if(stack.length>30)stack.shift();$('undo').hidden=false}
 function undo(){const o=stack.pop();if(!o)return;const re=o.W!==W||o.H!==H;({W,H,grid,pal,S,R,edited}=o);if(cur!==E)cur=clamp(cur,0,pal.length-1);all(re);hint()}
@@ -453,23 +500,23 @@ async function segment(q,run){ // q: região da foto; devolve máscara do tamanh
 let D=null; // rascunho: {src,mask,whole,un:[],busy}
 async function pick(e){const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
   try{const im=await img(u),k=Math.min(1,1100/Math.max(im.width,im.height)),c=mk(Math.max(1,Math.round(im.width*k)),Math.max(1,Math.round(im.height*k))),g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);start(c)}
-  catch(x){say('Não consegui abrir esta imagem. Tente uma foto em JPG ou PNG.')}finally{URL.revokeObjectURL(u)}}
+  catch(x){say(tr('Não consegui abrir esta imagem. Tente uma foto em JPG ou PNG.'))}finally{URL.revokeObjectURL(u)}}
 $('cam-file').onchange=$('gal-file').onchange=pick;
 function start(c){D={src:c,mask:full(c.width,c.height),whole:false,un:[],fresh:true,tool:'ring'};openCut();auto()}
 const cmsg=t=>$('cut-msg').textContent=t;
-const TIP={ring:'Pegou a coisa errada? Circule com o dedo só o que você quer.',del:'Passe o dedo no que não deve ser bordado.',add:'Passe o dedo no que faltou para trazer de volta.'};
+const TIP={ring:tr('Pegou a coisa errada? Circule com o dedo só o que você quer.'),del:tr('Passe o dedo no que não deve ser bordado.'),add:tr('Passe o dedo no que faltou para trazer de volta.')};
 function openCut(){$('d-cut').open||$('d-cut').showModal();cutSync();drawCut()}
-function cutSync(){press('what','w',D.whole?0:1);press('tool','t',D.tool);$('tool').hidden=D.whole;$('cut-undo').disabled=!D.un.length||D.busy;$('cut-ok').disabled=!!D.busy;if(!D.busy)cmsg(D.whole?'A foto toda vira bordado, com o fundo.':TIP[D.tool])}
-async function auto(poly){const me=D;if(!poly){const m=plain(D.src);if(m){D.mask=m;cutSync();drawCut();return}}D.busy=true;cutSync();cmsg('Procurando a figura…');let bad=false;
+function cutSync(){press('what','w',D.whole?0:1);press('tool','t',D.tool);$('tool').hidden=D.whole;$('cut-undo').disabled=!D.un.length||D.busy;$('cut-ok').disabled=!!D.busy;if(!D.busy)cmsg(D.whole?tr('A foto toda vira bordado, com o fundo.'):TIP[D.tool])}
+async function auto(poly){const me=D;if(!poly){const m=plain(D.src);if(m){D.mask=m;cutSync();drawCut();return}}D.busy=true;cutSync();cmsg(tr('Procurando a figura…'));let bad=false;
   let q={x:0,y:0,w:D.src.width,h:D.src.height},lasso=null;
   if(poly){const X=poly.map(p=>p[0]),Y=poly.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),m=.06*Math.max(b-a,d-c);q.x=Math.max(0,a-m);q.y=Math.max(0,c-m);q.w=Math.min(D.src.width,b+m)-q.x;q.h=Math.min(D.src.height,d+m)-q.y;
     lasso=mk(D.src.width,D.src.height);const g=lasso.getContext('2d');g.lineJoin='round';g.lineWidth=m*.5;g.beginPath();poly.forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke()}
-  let m=null;try{const run=await net(f=>{if(D===me)cmsg(`Preparando o recorte, só na primeira vez: ${Math.min(100,Math.round(f*100))}%`)});if(D!==me)return;cmsg('Recortando…');await new Promise(r=>setTimeout(r,30));m=await segment(q,run)}catch(e){bad=true}
+  let m=null;try{const run=await net(f=>{if(D===me)cmsg(tr`Preparando o recorte, só na primeira vez: ${Math.min(100,Math.round(f*100))}%`)});if(D!==me)return;cmsg(tr('Recortando…'));await new Promise(r=>setTimeout(r,30));m=await segment(q,run)}catch(e){bad=true}
   if(D!==me)return;D.busy=false;
   if(m&&lasso){const g=m.getContext('2d');g.globalCompositeOperation='destination-in';g.drawImage(lasso,0,0)}
   if(lasso&&(!m||area(m)<area(lasso)*.1))m=lasso;
   if(m){if(poly)D.un.push(D.mask);D.mask=m}cutSync();drawCut();
-  if(!m||bad)cmsg(poly?'Fiquei só com a área que você circulou. Ajuste com Apagar.':'Não achei a figura sozinho. Circule com o dedo o que você quer bordar.')}
+  if(!m||bad)cmsg(poly?tr('Fiquei só com a área que você circulou. Ajuste com Apagar.'):tr('Não achei a figura sozinho. Circule com o dedo o que você quer bordar.'))}
 function area(m){const c=mk(64,64),g=c.getContext('2d');g.drawImage(m,0,0,64,64);const d=g.getImageData(0,0,64,64).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>127;return n}
 let CV={s:1,x:0,y:0},ring=null;
 function drawCut(){if(!D)return;const c=$('cut'),p=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*p;c.height=h*p;const g=c.getContext('2d');g.scale(p,p);const s=Math.min(w/D.src.width,h/D.src.height),X=(w-D.src.width*s)/2,Y=(h-D.src.height*s)/2,sw=D.src.width*s,sh=D.src.height*s;CV={s,x:X,y:Y};
@@ -491,7 +538,7 @@ gest($('cut'),{pan(){},zoom(){},stroke:()=>!!D&&!D.busy&&!D.whole,
 $('what').onclick=e=>{const b=e.target.closest('button');if(b){D.whole=b.dataset.w==='0';cutSync();drawCut()}};
 $('tool').onclick=e=>{const b=e.target.closest('button');if(b){D.tool=b.dataset.t;cutSync()}};
 $('cut-undo').onclick=()=>{D.mask=D.un.pop()||D.mask;cutSync();drawCut()};
-$('cut-ok').onclick=()=>{const o={src,mask,whole};src=D.src;mask=D.mask;whole=D.whole;if(!box()){({src,mask,whole}=o);cmsg('Não sobrou nada para bordar. Use Recuperar ou Desfazer.');return}
+$('cut-ok').onclick=()=>{const o={src,mask,whole};src=D.src;mask=D.mask;whole=D.whole;if(!box()){({src,mask,whole}=o);cmsg(tr('Não sobrou nada para bordar. Use Recuperar ou Desfazer.'));return}
   stack=[];if(D.fresh)S.skip=[];if(sample){S.text=$('text').value;if(S.size===EX.size&&S.cols===EX.cols){S.size=DEF.size;S.cols=DEF.cols}}sample=false;edited=false;srcURL=src.toDataURL('image/jpeg',.85);const h=mk(Math.round(src.width/2),Math.round(src.height/2));h.getContext('2d').drawImage(mask,0,0,h.width,h.height);maskURL=h.toDataURL('image/png');
   $('d-cut').close();setTab('sim');generate();all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})};
 $('d-cut').addEventListener('close',()=>{D=null;ring=null});
@@ -517,10 +564,10 @@ gest(cv,{pan(x,y){V.x+=x;V.y+=y;keep();draw()},zoom,stroke:()=>!!st,
   move(x,y,a,b){const n=Math.ceil(Math.hypot(x-a,y-b)/V.s*2)||1;for(let i=1;i<=n;i++)put(at(a+(x-a)*i/n,b+(y-b)*i/n))},
   cancel(){if(st){st=null;undo()}},
   up(tap,x,y){if(st){if(!st.n)stack.pop();st=null;sync();panel();save();return}
-    if(!tap||tab!=='chart')return;const i=at(x,y);if(i<0)return;const d=grid[i]!==E&&DMC[pal[grid[i]].d];say(`${d?`DMC ${d.c}, ${d.n}`:'Sem ponto'}: coluna ${i%W+1}, linha ${(i/W|0)+1}`)}});
+    if(!tap||tab!=='chart')return;const i=at(x,y);if(i<0)return;const d=grid[i]!==E&&DMC[pal[grid[i]].d];say(tr`${d?`DMC ${d.c}, ${d.n}`:tr('Sem ponto')}: coluna ${i%W+1}, linha ${(i/W|0)+1}`)}});
 
 /* ---------- controles ---------- */
-function setPen(on){pen=on;$('pen').setAttribute('aria-pressed',on);$('pen').textContent=on?'Pronto':'Corrigir pontos';$('chips').hidden=!on||tab!=='chart';if(on&&V.s<12)zoom(12/V.s);hint();touch()}
+function setPen(on){pen=on;$('pen').setAttribute('aria-pressed',on);$('pen').textContent=on?tr('Pronto'):tr('Corrigir pontos');$('chips').hidden=!on||tab!=='chart';if(on&&V.s<12)zoom(12/V.s);hint();touch()}
 function setTab(t){tab=t;press('tabs','v',t);$('pen').hidden=t!=='chart';setPen(false);draw()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.v)};
 $('pen').onclick=()=>setPen(!pen);
@@ -532,7 +579,7 @@ $('lev').onclick=e=>{const b=e.target.closest('button');if(b){S.size=+b.dataset.
 $('line').onchange=e=>{S.line=e.target.checked;regen()};
 $('count').onchange=e=>{S.count=+e.target.value;sync();panel();save()};
 $('text').oninput=e=>{S.text=e.target.value;regen()};$('text').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('fabs').innerHTML=FAB.map(([n,c],i)=>`<button data-f="${i}" aria-label="${n}" title="${n}" style="background:${css(c)}"></button>`).join('');
+$('fabs').innerHTML=FAB.map(([n,c],i)=>`<button data-f="${i}" aria-label="${tr(n)}" title="${tr(n)}" style="background:${css(c)}"></button>`).join('');
 $('fabs').onclick=e=>{const b=e.target.closest('button');if(b){S.fab=+b.dataset.f;S.cols===1&&!edited?regen():all()}};
 let sel=0;
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -541,22 +588,23 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const near=nearest(d.lab,25).slice(1),base=['310','Blanc','321','666','740','973','702','699','995','797','333','718','603','433','738','414'].map(c=>DMC.findIndex(d=>d.c===c));
   $('near').innerHTML=[...new Set([...near,...base])].filter(i=>i>=0&&i!==pal[sel].d).map(i=>`<button data-d="${i}" title="${DMC[i].n}" style="background:${DMC[i].h};color:${ink(DMC[i].rgb)}">${DMC[i].c}</button>`).join('');$('d-col').showModal();$('near').scrollTop=0};
 function replace(a,b){for(let i=0;i<grid.length;i++)if(grid[i]===a)grid[i]=b}
-$('c-merge').onclick=()=>{push();const c=counts(),l=DMC[pal[sel].d].lab;let m=9,k=-1;pal.forEach((p,i)=>{const d=d2(l,DMC[p.d].lab);if(i!==sel&&c[i]&&d<m){m=d;k=i}});replace(sel,k);edited=true;$('d-col').close();all();say(`Pontos passados para DMC ${DMC[pal[k].d].c}.`)};
-$('near').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();const d=+b.dataset.d,k=pal.findIndex(p=>p.d===d);if(k>=0)replace(sel,k);else pal[sel].d=d;edited=true;$('d-col').close();all();say(`Cor trocada para DMC ${DMC[d].c}.`)};
+$('c-merge').onclick=()=>{push();const c=counts(),l=DMC[pal[sel].d].lab;let m=9,k=-1;pal.forEach((p,i)=>{const d=d2(l,DMC[p.d].lab);if(i!==sel&&c[i]&&d<m){m=d;k=i}});replace(sel,k);edited=true;$('d-col').close();all();say(tr`Pontos passados para DMC ${DMC[pal[k].d].c}.`)};
+$('near').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();const d=+b.dataset.d,k=pal.findIndex(p=>p.d===d);if(k>=0)replace(sel,k);else pal[sel].d=d;edited=true;$('d-col').close();all();say(tr`Cor trocada para DMC ${DMC[d].c}.`)};
 $('c-x').onclick=()=>$('d-col').close();$('i-x').onclick=()=>$('d-img').close();
 
 /* ---------- arquivos ---------- */
-const blob=(c,t,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),t,q));
+// toDataURL em vez de toBlob: o toBlob às vezes espera vários segundos pelo navegador
+const blob=async(c,t,q)=>{const u=c.toDataURL(t,q);if(!u.startsWith('data:'+t))throw Error('blob');return new Blob([un(u.slice(u.indexOf(',')+1))],{type:t})};
 let dls=null;const inApp=!!window.claude?.use;if(inApp)window.claude.use('downloads').then(d=>{dls=d;canSave()},()=>{});
 async function give(b,name){
-  if(dls)try{await dls.save({filename:name,data:b});$('dl-msg').textContent=`${name} pronto.`;return}catch(e){if(['declined','rate_limited','too_large'].includes(e?.code))throw e}
-  if(!inApp){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('dl-msg').textContent=`${name} pronto.`;return}
+  if(dls)try{await dls.save({filename:name,data:b});$('dl-msg').textContent=tr`${name} pronto.`;return}catch(e){if(['declined','rate_limited','too_large'].includes(e?.code))throw e}
+  if(!inApp){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('dl-msg').textContent=tr`${name} pronto.`;return}
   if(b.type.startsWith('image/')){const i=new Image();i.alt=name;i.src=URL.createObjectURL(b);$('out').replaceChildren(i);$('d-img').showModal();$('dl-msg').textContent='';return}
-  $('dl-msg').textContent='Este aplicativo não deixou salvar o PDF. Abra a página no navegador do celular, ou salve a imagem.'}
-async function job(btn,f){const t=btn.textContent;btn.disabled=true;$('dl-msg').textContent='Preparando o arquivo…';await new Promise(r=>setTimeout(r,40));
-  try{await f()}catch(e){$('dl-msg').textContent=/declin|cancel|denied/i.test((e?.code||'')+e?.message)?'O arquivo não foi salvo.':'Não consegui salvar o arquivo. Tente de novo.'}btn.disabled=false;btn.textContent=t}
+  $('dl-msg').textContent=tr('Este aplicativo não deixou salvar o PDF. Abra a página no navegador do celular, ou salve a imagem.')}
+async function job(btn,f){const t=btn.textContent;btn.disabled=true;$('dl-msg').textContent=tr('Preparando o arquivo…');await new Promise(r=>setTimeout(r,40));
+  try{await f()}catch(e){$('dl-msg').textContent=/declin|cancel|denied/i.test((e?.code||'')+e?.message)?tr('O arquivo não foi salvo.'):tr('Não consegui salvar o arquivo. Tente de novo.')}btn.disabled=false;btn.textContent=t}
 
-$('png').onclick=e=>job(e.currentTarget,async()=>give(await blob(simCanvas(clamp(Math.floor(3600/(Math.max(W,H)+6)),30,64)),'image/jpeg',.92),'bordado-ponto-cruz.jpg'));
+$('png').onclick=e=>job(e.currentTarget,async()=>give(await blob(simCanvas(clamp(Math.floor(3600/(Math.max(W,H)+6)),30,64)),'image/jpeg',.92),tr('bordado-ponto-cruz.jpg')));
 function chart(g,X,Y,s,a,b,c,d,tint){g.textAlign='center';g.textBaseline='middle';
   for(let y=c;y<d;y++)for(let x=a;x<b;x++){const k=grid[y*W+x];if(k===E)continue;const px=X+(x-a)*s,py=Y+(y-c)*s,R=mix(DMC[pal[k].d].rgb,[255,255,255],tint);g.fillStyle=css(R);g.fillRect(px,py,s,s);g.fillStyle=ink(R);g.font=`700 ${s*.7}px Arial,sans-serif`;g.fillText(SYM[pal[k].s],px+s/2,py+s*.55)}
   lines(g,X-a*s,Y-c*s,s,a,b,c,d,s/16,true);g.fillStyle='#000';g.font=`600 ${Math.max(11,s*.62)}px Arial,sans-serif`;
@@ -581,12 +629,12 @@ function addText(P){const max=Math.max(W,44);let t=textRows(S.text||'',max);if(!
 
 /* ---------- como bordar ---------- */
 const needle=()=>S.count<14?'22':S.count<16?'24':'26';
-const STEPS=()=>[['Ache o meio do tecido','Dobre o tecido ao meio duas vezes. O meio é onde as dobras se cruzam. Comece a bordar por ali.'],
-  ['Separe os fios','A linha vem com 6 fios juntos. Corte um pedaço de uns 45 cm e use só '+strands()+' fios na agulha.'],
-  ['Faça a cruzinha','Suba a agulha no furo 1 e desça no 2. Suba no 3 e desça no 4. Não dê nó: deixe uma pontinha atrás e prenda com os primeiros pontos.'],
-  ['Siga em fileira','Vá fazendo só a primeira perna de cada cruzinha. Depois volte fazendo a segunda. A perna de cima fica sempre para o mesmo lado.'],
-  ['Leia o gráfico','Cada quadradinho é uma cruzinha. O símbolo mostra qual linha usar. As duas linhas azuis mostram o meio do desenho.']];
-const NEED=()=>`Você vai precisar de: tecido Aida ${S.count}, as linhas da lista, agulha sem ponta nº ${needle()}, tesoura e, se quiser, um bastidor.`;
+const STEPS=()=>[[tr('Ache o meio do tecido'),tr('Dobre o tecido ao meio duas vezes. O meio é onde as dobras se cruzam. Comece a bordar por ali.')],
+  [tr('Separe os fios'),tr('A linha vem com 6 fios juntos. Corte um pedaço de uns 45 cm e use só ')+strands()+tr(' fios na agulha.')],
+  [tr('Faça a cruzinha'),tr('Suba a agulha no furo 1 e desça no 2. Suba no 3 e desça no 4. Não dê nó: deixe uma pontinha atrás e prenda com os primeiros pontos.')],
+  [tr('Siga em fileira'),tr('Vá fazendo só a primeira perna de cada cruzinha. Depois volte fazendo a segunda. A perna de cima fica sempre para o mesmo lado.')],
+  [tr('Leia o gráfico'),tr('Cada quadradinho é uma cruzinha. O símbolo mostra qual linha usar. As duas linhas azuis mostram o meio do desenho.')]];
+const NEED=()=>tr`Você vai precisar de: tecido Aida ${S.count}, as linhas da lista, agulha sem ponta nº ${needle()}, tesoura e, se quiser, um bastidor.`;
 function drawStep(g,n,x,y,z){g.save();g.translate(x,y);g.scale(z/120,z/120);g.lineCap='round';g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';
   const ln=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach(q=>g.lineTo(...q));g.stroke()},dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},tx=(s,x,y,c,f=15)=>{g.fillStyle=c;g.font=`700 ${f}px Arial,sans-serif`;g.fillText(s,x,y)};
   const red='#c2183a',pk='#ee9dac',gr='#8b7379';g.fillStyle='#fdf3f5';g.beginPath();g.roundRect(0,0,120,120,12);g.fill();
@@ -607,47 +655,47 @@ async function pages(){
   const T=(s,x,y,z,b,al='left')=>{g.font=`${b?700:400} ${z}px Arial,sans-serif`;g.textAlign=al;g.textBaseline='alphabetic';g.fillStyle='#000';g.fillText(s,x,y)};
   const wrap=(s,x,y,z,mw,lh)=>{let l='';g.font=`400 ${z}px Arial,sans-serif`;for(const k of s.split(' ')){if(l&&g.measureText(l+' '+k).width>mw){T(l,x,y,z);y+=lh;l=k}else l=l?l+' '+k:k}T(l,x,y,z);return y+lh};
   const end=async()=>pg.push(await blob(c,'image/jpeg',.9));
-  nw();T('Modelo de ponto cruz',110,160,60,1);const sm=simCanvas(24),k=Math.min(1434/sm.width,1040/sm.height);g.imageSmoothingQuality='high';g.drawImage(sm,(w-sm.width*k)/2,210,sm.width*k,sm.height*k);
-  T(`${cm(W)} × ${cm(H)} cm (${W} × ${H} pontos em Aida ${S.count}). ${effort().line}`,110,1335,33,1);
-  T(`Corte o tecido (${FAB[S.fab][0].toLowerCase()}) com ${nf(W*cell()/10+16)} × ${nf(H*cell()/10+16)} cm. Borde com ${strands()} fios, começando pelo meio.`,110,1392,31);
-  T('Linha DMC',260,1482,28,1);T('Cor',560,1482,28,1);T('Pontos',1290,1482,28,1,'right');T('Meadas',1540,1482,28,1,'right');
+  nw();T(tr('Modelo de ponto cruz'),110,160,60,1);const sm=simCanvas(24),k=Math.min(1434/sm.width,1040/sm.height);g.imageSmoothingQuality='high';g.drawImage(sm,(w-sm.width*k)/2,210,sm.width*k,sm.height*k);
+  T(tr`${dim(W,H)} (${W} × ${H} pontos em Aida ${S.count}). ${effort().line}`,110,1335,33,1);
+  T(tr`Corte o tecido (${tr(FAB[S.fab][0]).toLowerCase()}) com ${INCH?`${nf(Math.ceil(W/S.count+6))} × ${nf(Math.ceil(H/S.count+6))} in`:`${nf(W*cell()/10+16)} × ${nf(H*cell()/10+16)} cm`}. Borde com ${strands()} fios, começando pelo meio.`,110,1392,31);
+  T(tr('Linha DMC'),260,1482,28,1);T(tr('Cor'),560,1482,28,1);T(tr('Pontos'),1290,1482,28,1,'right');T(tr('Meadas'),1540,1482,28,1,'right');
   const rh=Math.min(72,780/rows.length);rows.forEach(({p,n},i)=>{const y=1507+i*rh,f=rh/72,d=DMC[p.d];g.fillStyle=d.h;g.fillRect(110,y,120,58*f);g.strokeStyle='#777';g.lineWidth=1;g.strokeRect(110,y,120,58*f);const z=Math.max(26,34*f),b=y+29*f+z*.36;T('',0,0,z,1,'center');g.fillStyle=ink(d.rgb);g.fillText(SYM[p.s],170,b);T(d.c,260,b,z,1);T(d.n,560,b,z);T(nf(n),1290,b,z,0,'right');T(skeins(n),1540,b,z,1,'right')});await end();
-  const nx=W>84?2:1,cw=Math.ceil(W/nx/10)*10;for(let u=0;u<nx;u++){const a=u*cw,b=Math.min(W,a+cw),s=Math.min(1450/Math.min(W,cw),2060/H,48);nw();T(nx>1?`Gráfico, parte ${u+1} de ${nx}: colunas ${a+1} a ${b}`:'Gráfico',110,120,44,1);chart(g,120+(nx>1?0:(1450-W*s)/2),205,s,a,b,0,H,.3);await end()}
-  nw();T('Como bordar',110,160,60,1);let y=wrap(NEED(),110,240,34,1434,48)+20;STEPS().forEach(([a,b],i)=>{drawStep(g,i,110,y,310);T(`${i+1}. ${a}`,470,y+66,42,1);wrap(b,470,y+130,35,1070,50);y+=365});await end();return pg}
+  const nx=W>84?2:1,cw=Math.ceil(W/nx/10)*10;for(let u=0;u<nx;u++){const a=u*cw,b=Math.min(W,a+cw),s=Math.min(1450/Math.min(W,cw),2060/H,48);nw();T(nx>1?tr`Gráfico, parte ${u+1} de ${nx}: colunas ${a+1} a ${b}`:tr('Gráfico'),110,120,44,1);chart(g,120+(nx>1?0:(1450-W*s)/2),205,s,a,b,0,H,.3);await end()}
+  nw();T(tr('Como bordar'),110,160,60,1);let y=wrap(NEED(),110,240,34,1434,48)+20;STEPS().forEach(([a,b],i)=>{drawStep(g,i,110,y,310);T(`${i+1}. ${a}`,470,y+66,42,1);wrap(b,470,y+130,35,1070,50);y+=365});await end();return pg}
 let cur_pg=[],pdfURL='';
-const canSave=()=>{$('m-save').hidden=inApp&&!dls;$('m-tip').textContent=`Toque em uma página para aumentar.${inApp&&!dls?' Para guardar, segure o dedo sobre a página e escolha salvar.':''}`};
+const canSave=()=>{$('m-save').hidden=inApp&&!dls;$('m-tip').textContent=`${tr('Toque em uma página para aumentar.')}${inApp&&!dls?tr(' Para guardar, segure o dedo sobre a página e escolha salvar.'):''}`};
 $('open').onclick=e=>job(e.currentTarget,async()=>{cur_pg=await pages();$('dl-msg').textContent='';const b=$('m-pages');qa('img',b).forEach(i=>URL.revokeObjectURL(i.src));
-  b.replaceChildren(...cur_pg.map((p,i)=>{const v=document.createElement('button'),m=new Image();v.className='pg';m.src=URL.createObjectURL(p);m.alt=`Página ${i+1} do modelo`;v.append(m);v.onclick=ev=>{const r=m.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width||.5,fy=(ev.clientY-r.top)/r.height||.3,on=v.classList.toggle('big');v.scrollLeft=on?fx*m.offsetWidth-v.clientWidth/2:0;const D0=$('d-model');D0.scrollTop+=m.getBoundingClientRect().top+fy*m.offsetHeight-D0.clientHeight/2};return v}));
+  b.replaceChildren(...cur_pg.map((p,i)=>{const v=document.createElement('button'),m=new Image();v.className='pg';m.src=URL.createObjectURL(p);m.alt=tr`Página ${i+1} do modelo`;v.append(m);v.onclick=ev=>{const r=m.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width||.5,fy=(ev.clientY-r.top)/r.height||.3,on=v.classList.toggle('big');v.scrollLeft=on?fx*m.offsetWidth-v.clientWidth/2:0;const D0=$('d-model');D0.scrollTop+=m.getBoundingClientRect().top+fy*m.offsetHeight-D0.clientHeight/2};return v}));
   canSave();$('m-msg').textContent='';$('d-model').showModal();$('d-model').scrollTop=0});
 $('m-x').onclick=()=>$('d-model').close();
-$('m-save').onclick=async()=>{const n='modelo-ponto-cruz.pdf',arr=await Promise.all(cur_pg.map(async p=>new Uint8Array(await p.arrayBuffer()))),b=pdf(arr,1654,2339);
-  if(dls){try{await dls.save({filename:n,data:b});$('m-msg').textContent='PDF salvo.'}catch(x){$('m-msg').textContent=x?.code==='declined'?'O PDF não foi salvo.':'Não deu para salvar o PDF aqui. Segure o dedo sobre cada página e escolha salvar.'}return}
+$('m-save').onclick=async()=>{const n=tr('modelo-ponto-cruz.pdf'),arr=await Promise.all(cur_pg.map(async p=>new Uint8Array(await p.arrayBuffer()))),b=pdf(arr,1654,2339);
+  if(dls){try{await dls.save({filename:n,data:b});$('m-msg').textContent=tr('PDF salvo.')}catch(x){$('m-msg').textContent=x?.code==='declined'?tr('O PDF não foi salvo.'):tr('Não deu para salvar o PDF aqui. Segure o dedo sobre cada página e escolha salvar.')}return}
   URL.revokeObjectURL(pdfURL);pdfURL=URL.createObjectURL(b);if(!open(pdfURL,'_blank')){const a=document.createElement('a');a.href=pdfURL;a.download=n;a.click()}};
 
 /* ---------- criar com IA (só no site, pela função /api/criar) ---------- */
-const IDEAS=['Gatinho com laço','Vaso de girassol','Passarinho no galho','Casinha com jardim'];
-const IAERR={improprio:'Esse pedido não dá para fazer aqui. Tente outra ideia.',protegido:'Não dá para usar personagens, marcas ou pessoas famosas. Descreva de outro jeito, como “ratinho de vestido vermelho”.',confuso:'Não entendi o pedido. Escreva o que quer ver no desenho, como “coelho com cenoura”.',
-  limite:'Você já criou as 15 imagens de hoje. Volte amanhã ou escolha uma imagem sua.',cota:'As criações de hoje acabaram para todo mundo. Volte amanhã ou escolha uma imagem sua.',falhou:'A IA não respondeu agora. Espere um pouquinho e tente de novo.'};
+const IDEAS=[tr('Gatinho com laço'),tr('Vaso de girassol'),tr('Passarinho no galho'),tr('Casinha com jardim')];
+const IAERR={improprio:tr('Esse pedido não dá para fazer aqui. Tente outra ideia.'),protegido:tr('Não dá para usar personagens, marcas ou pessoas famosas. Descreva de outro jeito, como “ratinho de vestido vermelho”.'),confuso:tr('Não entendi o pedido. Escreva o que quer ver no desenho, como “coelho com cenoura”.'),
+  limite:tr('Você já criou as 15 imagens de hoje. Volte amanhã ou escolha uma imagem sua.'),cota:tr('As criações de hoje acabaram para todo mundo. Volte amanhã ou escolha uma imagem sua.'),falhou:tr('A IA não respondeu agora. Espere um pouquinho e tente de novo.')};
 let iaPic=null,iaBusy=false;
 if(!inApp&&location.protocol.startsWith('http'))fetch('api/criar').then(r=>r.ok?r.json():null).then(o=>{if(o?.ativo===true)$('ia').hidden=false}).catch(()=>{});
 $('ia-ideas').innerHTML=IDEAS.map(t=>`<button>${t}</button>`).join('');
 function iaView(v){ // 'ask' | 'busy' | 'done'
-  iaBusy=v==='busy';$('ia-ask').hidden=v!=='ask';$('ia-out').hidden=v!=='done';$('ia-go').hidden=v==='done';$('ia-go').disabled=iaBusy;$('ia-go').textContent=iaBusy?'Criando…':'Criar imagem';$('ia-use').hidden=$('ia-again').hidden=v!=='done';$('ia-note').hidden=v!=='ask'}
+  iaBusy=v==='busy';$('ia-ask').hidden=v!=='ask';$('ia-out').hidden=v!=='done';$('ia-go').hidden=v==='done';$('ia-go').disabled=iaBusy;$('ia-go').textContent=iaBusy?tr('Criando…'):tr('Criar imagem');$('ia-use').hidden=$('ia-again').hidden=v!=='done';$('ia-note').hidden=v!=='ask'}
 $('ia').onclick=()=>{iaPic=null;iaView('ask');$('ia-msg').textContent='';$('d-ia').showModal()};
 $('ia-ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('ia-text').value=b.textContent;iaGo()}};
 $('ia-text').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();iaGo()}};
 let iaRun=0;
-async function iaGo(){const pedido=$('ia-text').value.trim();if(iaBusy)return;if(pedido.length<2){$('ia-msg').textContent='Escreva o que você quer bordar.';$('ia-text').focus();return}
-  const me=++iaRun;$('ia-text').blur();iaView('busy');$('ia-msg').textContent=`Desenhando “${pedido}”. Leva alguns segundos.`;
+async function iaGo(){const pedido=$('ia-text').value.trim();if(iaBusy)return;if(pedido.length<2){$('ia-msg').textContent=tr('Escreva o que você quer bordar.');$('ia-text').focus();return}
+  const me=++iaRun;$('ia-text').blur();iaView('busy');$('ia-msg').textContent=tr`Desenhando “${pedido}”. Leva alguns segundos.`;
   let o;try{const r=await fetch('api/criar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pedido})});o=await r.json();if(o.imagem)iaPic=await img('data:image/jpeg;base64,'+o.imagem)}catch(e){o={erro:'falhou'}}
   if(me!==iaRun)return;
-  if(!o.imagem){iaView('ask');$('ia-msg').textContent=(IAERR[o.erro]||IAERR.falhou)+(o.codigo?` (código ${o.codigo})`:'');return}
-  $('ia-img').src=iaPic.src;iaView('done');$('ia-msg').textContent=o.restam>0?`Você ainda pode criar ${o.restam} ${o.restam===1?'imagem':'imagens'} hoje.`:'Esta foi a sua última imagem de hoje.'}
+  if(!o.imagem){iaView('ask');$('ia-msg').textContent=(IAERR[o.erro]||IAERR.falhou)+(o.codigo?tr` (código ${o.codigo})`:'');return}
+  $('ia-img').src=iaPic.src;iaView('done');$('ia-msg').textContent=o.restam>0?tr`Você ainda pode criar ${o.restam} ${o.restam===1?tr('imagem'):tr('imagens')} hoje.`:tr('Esta foi a sua última imagem de hoje.')}
 $('ia-go').onclick=iaGo;$('ia-again').onclick=()=>{iaView('ask');$('ia-msg').textContent=''};
 $('ia-x').onclick=()=>$('d-ia').close();$('d-ia').addEventListener('close',()=>{iaRun++;iaBusy=false});
 $('ia-use').onclick=()=>{const c=mk(iaPic.width,iaPic.height),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(iaPic,0,0);$('d-ia').close();start(c)};
 
-$('c-skip').onclick=()=>{push();const d=DMC[pal[sel].d];replace(sel,E);S.skip=[...S.skip.filter(c=>c!==d.c),d.c];$('d-col').close();all();say(`Pronto: DMC ${d.c} não vai ser bordada. Ali fica o fundo do tecido.`)};
+$('c-skip').onclick=()=>{push();const d=DMC[pal[sel].d];replace(sel,E);S.skip=[...S.skip.filter(c=>c!==d.c),d.c];$('d-col').close();all();say(tr`Pronto: DMC ${d.c} não vai ser bordada. Ali fica o fundo do tecido.`)};
 function pdf(J,w,h){const en=new TextEncoder(),out=[],off=[];let n=0;const add=x=>{const b=typeof x==='string'?en.encode(x):x;out.push(b);n+=b.length},ob=(i,...p)=>{off[i]=n;add(i+' 0 obj\n');p.forEach(add);add('\nendobj\n')};
   add('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,`<</Type/Pages/Count ${J.length}/Kids[${J.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
   J.forEach((b,i)=>{const o=3+i*3,s='q 595 0 0 842 0 0 cm /I Do Q';ob(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${o+1} 0 R>>>>/Contents ${o+2} 0 R>>`);
@@ -661,12 +709,14 @@ let lw=0,lh=0;const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clien
 const rh=new ResizeObserver(hem);
 
 
-$('cafe').href=CAFE;$('pix-key').textContent=PIX;
+$('cafe').href=CAFE;if(LANG==='en')for(const i of['pix','pix-key','pix-msg'])$(i).remove();
+$('lang').textContent=LANG==='en'?'Português':'English';$('lang').lang=LANG==='en'?'pt-BR':'en';$('lang').onclick=()=>{try{localStorage.setItem('idioma',LANG==='en'?'pt':'en')}catch(e){}location.href=location.pathname};
+if(LANG==='pt'){$('pix-key').textContent=PIX;
 $('pix').onclick=async()=>{const how='No app do seu banco, entre em Pix, escolha pagar com chave e cole.';try{await navigator.clipboard.writeText(PIX);$('pix-msg').textContent='Chave copiada! '+how}
-  catch(e){getSelection().selectAllChildren($('pix-key'));let ok=false;try{ok=document.execCommand('copy')}catch(x){}$('pix-msg').textContent=ok?'Chave copiada! '+how:'Segure o dedo sobre a chave acima para copiar. '+how}};
+  catch(e){getSelection().selectAllChildren($('pix-key'));let ok=false;try{ok=document.execCommand('copy')}catch(x){}$('pix-msg').textContent=ok?'Chave copiada! '+how:'Segure o dedo sobre a chave acima para copiar. '+how}};}
 // ao abrir ou recarregar, sempre começa no exemplo; o último modelo fica a um toque
 let saved=false;try{saved=!!localStorage.getItem(KEY)}catch(e){}
-$('resume').onclick=async()=>{if(await load()){stack=[];setTab('sim');all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})}else{saved=false;panel();say('Não consegui abrir o último modelo.')}};
+$('resume').onclick=async()=>{if(await load()){stack=[];setTab('sim');all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})}else{saved=false;panel();say(tr('Não consegui abrir o último modelo.'))}};
 (async()=>{src=exemplo();mask=alphaOf(src);S={...DEF,...EX};generate();
   press('tabs','v',tab);all(true);lw=cv.clientWidth;lh=cv.clientHeight;ro.observe(cv);rh.observe($('hem'));hint()})();
 }
