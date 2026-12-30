@@ -1,0 +1,16 @@
+{
+  "name": "Tudo Vira Ponto",
+  "short_name": "Tudo Vira Ponto",
+  "description": "Transforme fotos e desenhos em modelos de ponto cruz.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-android-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

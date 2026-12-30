@@ -6,6 +6,7 @@ App que transforma uma imagem em modelo de ponto cruz: recorta a figura, reduz p
 
 - `index.html`: o app inteiro.
 - `recorte.json`: modelo que recorta a figura do fundo. Precisa ficar na mesma pasta do `index.html`.
+- `manifest.json` e `icones/`: nome e ícone usados quando a pessoa salva o app na tela inicial.
 - `capa.jpg`: imagem que aparece quando alguém compartilha o link. Se o endereço do site mudar, troque também as linhas `og:url` e `og:image` no `index.html`.
 - `functions/api/criar.js`: cria imagens com IA (Cloudflare Workers AI). O limite por pessoa fica em `POR_PESSOA`, no começo do arquivo.
 - `wrangler.toml`: configuração do Cloudflare, que liga a IA. O `name` precisa ser igual ao nome do projeto no Pages.
