@@ -6,6 +6,7 @@ App que transforma uma imagem em modelo de ponto cruz: recorta a figura, reduz p
 
 - `index.html`: o app inteiro.
 - `recorte.json`: modelo que recorta a figura do fundo. Precisa ficar na mesma pasta do `index.html`.
+- `capa.jpg`: imagem que aparece quando alguém compartilha o link. Se o endereço do site mudar, troque também as linhas `og:url` e `og:image` no `index.html`.
 
 ## Publicar no Cloudflare Pages
 

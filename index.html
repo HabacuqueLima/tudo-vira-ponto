@@ -7,6 +7,14 @@
 <meta name="description" content="Transforme fotos e desenhos em modelos de ponto cruz, de graça e direto no celular.">
 <meta property="og:title" content="Tudo Vira Ponto">
 <meta property="og:description" content="Transforme fotos e desenhos em modelos de ponto cruz, de graça e direto no celular.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://tudoviraponto.pages.dev/">
+<meta property="og:image" content="https://tudoviraponto.pages.dev/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ovelha bordada em ponto cruz ao lado do nome Tudo Vira Ponto">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@600&display=swap">
 <style>
@@ -209,26 +217,14 @@ let tab='sim',pen=false,cur=0,V={s:1,x:0,y:0,fit:1},R={x:0,y:0,s:1};
 let mini,simBmp,simCell;
 
 /* ---------- exemplo desenhado ---------- */
-function exemplo(){const c=mk(1000,900),g=c.getContext('2d'),o=(x,y,rx,ry,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,r,0,7);g.fill()},
-    ln=(col,w,d)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(d))};
-  const la='#fffaf0',so='#d9cdbf',pe='#f6cfae',ro='#ee8fa3',es='#3a2a2a',ma='#8c6248',ve='#6cb255',am='#f7c948';
-  // gramado
-  g.fillStyle=ve;g.beginPath();g.roundRect(60,800,890,72,36);g.fill();for(const x of[110,190,470,880])ln(ve,20,`M${x} 815L${x-24} 760M${x} 815L${x+20} 748`);
-  // pernas e rabinho
-  for(const x of[400,500,700,800]){g.fillStyle=ma;g.fillRect(x-28,620,56,190);g.fillStyle=es;g.fillRect(x-28,776,56,36)}
-  o(925,430,58,50,la);o(935,452,40,26,so);
-  // lã: base sombreada e tufos claros por cima
-  const tuf=[[400,330,105],[520,265,115],[660,255,115],[790,320,110],[850,440,100],[810,560,105],[680,610,100],[540,615,100],[420,560,105]];
-  for(const[x,y,r]of tuf)o(x,y,r,r,so);o(610,440,290,220,so);for(const[x,y,r]of tuf)o(x-6,y-24,r-8,r-12,la);o(600,415,270,185,la);
-  for(const d of['M560 380q35 50 80 8','M690 470q35 50 80 8','M560 540q35 48 78 6','M720 335q30 42 70 6'])ln(so,20,d);
-  // cabeça
-  o(95,375,82,40,pe,-.35);o(100,380,50,20,ro,-.35);o(455,375,82,40,pe,.35);o(450,380,50,20,ro,.35);
-  o(275,430,150,175,pe);o(275,520,105,78,'#fbe3cd');
-  for(const[x,y,r]of[[185,285,66],[275,250,82],[365,285,66],[275,305,70]])o(x,y+8,r,r,so);for(const[x,y,r]of[[185,280,60],[275,240,78],[365,280,60],[275,292,66]])o(x,y,r,r-4,la);
-  o(208,425,27,36,es);o(342,425,27,36,es);o(200,410,13,13,'#fff');o(334,410,13,13,'#fff');
-  o(160,495,30,22,ro);o(390,495,30,22,ro);o(275,497,30,20,es);ln(es,17,'M275 505L275 535M225 540Q250 572 275 540Q300 572 325 540');
-  // flores
-  for(const[x,y]of[[250,770],[600,775],[930,765]]){for(let a=0;a<5;a++)o(x+30*Math.cos(a*1.257-1.57),y+30*Math.sin(a*1.257-1.57),23,23,ro);o(x,y,18,18,am)}
+const EX={size:45,cols:4};
+function exemplo(){const c=mk(1000,900),g=c.getContext('2d'),o=(x,y,rx,ry,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,r,0,7);g.fill()};
+  const la='#fffaf0',pe='#f6c4a0',ro='#ec7f97',es='#2e2222',par=(f,dx,...a)=>{f(500-dx,...a,1);f(500+dx,...a,-1)};
+  par(x=>{g.fillStyle=es;g.fillRect(x-40,700,80,130)},140);
+  for(const[dx,y,r]of[[0,220,150],[190,265,140],[310,410,130],[290,570,130],[140,665,130]])par(x=>o(x,y,r,r,la),dx);o(500,450,330,260,la);
+  par((x,s)=>o(x,425,95,42,pe,-.3*s),245);o(500,480,205,190,pe);
+  for(const[dx,y,r]of[[0,300,95],[110,325,80]])par(x=>o(x,y,r,r*.85,la),dx);
+  par(x=>{g.fillStyle=es;g.beginPath();g.roundRect(x-31,428,62,82,6);g.fill()},103);par(x=>o(x,568,42,27,ro),146);o(500,540,36,24,es);
   return c}
 
 
@@ -464,7 +460,7 @@ $('what').onclick=e=>{const b=e.target.closest('button');if(b){D.whole=b.dataset
 $('tool').onclick=e=>{const b=e.target.closest('button');if(b){D.tool=b.dataset.t;cutSync()}};
 $('cut-undo').onclick=()=>{D.mask=D.un.pop()||D.mask;cutSync();drawCut()};
 $('cut-ok').onclick=()=>{const o={src,mask,whole};src=D.src;mask=D.mask;whole=D.whole;if(!box()){({src,mask,whole}=o);cmsg('Não sobrou nada para bordar. Use Recuperar ou Desfazer.');return}
-  if(D.fresh)stack=[];else stack=[];if(sample)S.text=$('text').value;sample=false;edited=false;srcURL=src.toDataURL('image/jpeg',.85);const h=mk(Math.round(src.width/2),Math.round(src.height/2));h.getContext('2d').drawImage(mask,0,0,h.width,h.height);maskURL=h.toDataURL('image/png');
+  if(D.fresh)stack=[];else stack=[];if(sample){S.text=$('text').value;if(S.size===EX.size&&S.cols===EX.cols){S.size=DEF.size;S.cols=DEF.cols}}sample=false;edited=false;srcURL=src.toDataURL('image/jpeg',.85);const h=mk(Math.round(src.width/2),Math.round(src.height/2));h.getContext('2d').drawImage(mask,0,0,h.width,h.height);maskURL=h.toDataURL('image/png');
   $('d-cut').close();setTab('sim');generate();all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})};
 $('d-cut').addEventListener('close',()=>{D=null;ring=null});
 $('recut').onclick=()=>{const m=mk(src.width,src.height);m.getContext('2d').drawImage(mask,0,0,m.width,m.height);D={src,mask:m,whole,un:[],tool:'del'};openCut()};
@@ -609,7 +605,7 @@ const rh=new ResizeObserver(hem);
 $('cafe').href=CAFE;$('pix-key').textContent=PIX;
 $('pix').onclick=async()=>{const how='No app do seu banco, entre em Pix, escolha pagar com chave e cole.';try{await navigator.clipboard.writeText(PIX);$('pix-msg').textContent='Chave copiada! '+how}
   catch(e){getSelection().selectAllChildren($('pix-key'));let ok=false;try{ok=document.execCommand('copy')}catch(x){}$('pix-msg').textContent=ok?'Chave copiada! '+how:'Segure o dedo sobre a chave acima para copiar. '+how}};
-(async()=>{if(!await load()){src=exemplo();mask=alphaOf(src);S={...DEF,cols:9};generate();
+(async()=>{if(!await load()){src=exemplo();mask=alphaOf(src);S={...DEF,...EX};generate();
     try{const o=JSON.parse(localStorage.getItem('ponto-cruz-1'));if(o?.img){const im=await img(o.img);setTimeout(()=>start(toC(im)),300)}}catch(e){}}
   press('tabs','v',tab);all(true);lw=cv.clientWidth;lh=cv.clientHeight;ro.observe(cv);rh.observe($('hem'));hint()})();
 }
