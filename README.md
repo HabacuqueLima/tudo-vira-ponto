@@ -1,12 +1,14 @@
 # Tudo Vira Ponto
 
-App que transforma uma imagem em modelo de ponto cruz: recorta a figura, reduz para até 20 cores de linha DMC e gera gráfico, lista de linhas e guia para iniciantes. Tudo roda no navegador; a imagem não é enviada a nenhum servidor.
+App que transforma uma imagem em modelo de ponto cruz: recorta a figura, reduz para até 20 cores de linha DMC e gera gráfico, lista de linhas e guia para iniciantes. Tudo roda no navegador; a imagem não é enviada a nenhum servidor. Na opção "Criar com IA", só o texto do pedido é enviado.
 
 ## Arquivos
 
 - `index.html`: o app inteiro.
 - `recorte.json`: modelo que recorta a figura do fundo. Precisa ficar na mesma pasta do `index.html`.
 - `capa.jpg`: imagem que aparece quando alguém compartilha o link. Se o endereço do site mudar, troque também as linhas `og:url` e `og:image` no `index.html`.
+- `functions/api/criar.js`: cria imagens com IA (Cloudflare Workers AI). O limite por pessoa fica em `POR_PESSOA`, no começo do arquivo.
+- `wrangler.toml`: configuração do Cloudflare, que liga a IA. O `name` precisa ser igual ao nome do projeto no Pages.
 
 ## Publicar no Cloudflare Pages
 

@@ -44,8 +44,9 @@ header{background:#fff;color:var(--red);padding:16px max(16px,calc(50vw - 604px)
 header .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{font:600 clamp(32px,7vw,46px)/1.05 "Pixelify Sans",Figtree,sans-serif}
 .brand{width:100%}.brand p{font-size:18px;color:var(--ink);margin-top:4px}
+#ia{flex:1 1 100%;background:#fff6db;border-color:#eccf7c;color:var(--ink)}
 .s1{width:100%;color:var(--ink);margin-bottom:-4px}
-.pick{display:flex;gap:8px;flex:1 1 300px;max-width:440px}
+.pick{flex-wrap:wrap;display:flex;gap:8px;flex:1 1 300px;max-width:440px}
 .pick .btn{flex:1;background:var(--act);color:#fff;border-color:var(--act)}
 .pick .alt{background:#fff;color:var(--act);border-color:#ecc3cb}
 #tip{margin-top:12px;max-width:70ch}#tip b{color:var(--act);font-weight:600}
@@ -58,6 +59,7 @@ h1{font:600 clamp(32px,7vw,46px)/1.05 "Pixelify Sans",Figtree,sans-serif}
     <div class="pick">
       <label class="btn">Tirar foto<input class="vh" type="file" id="cam-file" accept="image/*" capture="environment"></label>
       <label class="btn alt">Escolher imagem<input class="vh" type="file" id="gal-file" accept="image/*"></label>
+      <button class="btn alt" id="ia" hidden>Criar com IA</button>
     </div>
   </div>
   <p class="dim" id="tip"><b>Dica:</b> desenhos e ilustrações funcionam melhor. Se for foto, escolha uma bem clara, com a figura grande.</p>
@@ -128,6 +130,7 @@ dialog::backdrop{background:#6b3f4959}dialog>*+*{margin-top:10px}
 #cut-msg{min-height:42px}
 #near{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;max-height:38vh;overflow:auto;padding:3px}
 #near button{padding:4px;min-height:52px;font-size:14px;border-color:#0003}
+#ia-text{width:100%;min-height:56px;border:1px solid #ddb9c1;border-radius:12px;padding:0 14px;font-size:18px;background:#fff}#ia-text::placeholder{color:#8d7177}#ia-ask>*+*{margin-top:10px}#ia-ideas{display:flex;flex-wrap:wrap;gap:8px}#ia-ideas button{font-weight:500;padding:6px 14px;background:var(--soft)}#ia-img{display:block;width:100%;max-height:46vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}#ia-msg:empty{display:none}#ia-again[hidden]+button{grid-column:1/-1}
 #g-list{list-style:none;padding:0;margin:0}#g-list li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}#g-list canvas{width:84px;height:84px}#g-list b{font-size:19px;font-weight:600}
 #d-model{width:100vw;max-width:900px;height:100vh;max-height:100vh;border-radius:0;padding:0 0 12px;background:#f6eaed}
 .bar{position:sticky;top:0;z-index:2;background:#fff;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:1px solid var(--line);margin:0}#m-save[hidden]+button{grid-column:1/-1}
@@ -148,7 +151,7 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
     <div class="lab" style="margin-top:14px">Cor</div><div id="fabs"></div>
   </details>
 </section>
-<footer>Use imagens suas ou que você tem permissão para usar. As cores na tela são aproximadas; confira na cartela antes de comprar. Sua foto fica só neste aparelho. Cores: craft-color-codes, por <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0). Recorte: <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a> (Apache 2.0).</footer>
+<footer>Use imagens suas ou que você tem permissão para usar. As cores na tela são aproximadas; confira na cartela antes de comprar. Sua foto fica só neste aparelho; na criação com IA, só o texto do pedido é enviado. Cores: craft-color-codes, por <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0). Recorte: <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a> (Apache 2.0).</footer>
 <section id="apoio">
   <h2>Gostou? Me pague um café</h2>
   <p>O app é gratuito. Se ele ajudou você, qualquer valor é bem-vindo.</p>
@@ -170,6 +173,14 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
   <button id="c-merge" style="width:100%">Retirar esta cor</button>
   <p class="lab">Trocar por outra linha</p><div id="near"></div><button id="c-x" style="width:100%">Fechar</button>
 </dialog>
+<dialog id="d-ia" aria-labelledby="iat"><h2 id="iat">O que você quer bordar?</h2>
+  <div id="ia-ask"><input type="text" id="ia-text" maxlength="200" autocomplete="off" enterkeyhint="go" aria-labelledby="iat" placeholder="Exemplo: gatinho com laço rosa"><p class="dim">Ou toque em uma ideia:</p><div id="ia-ideas"></div></div>
+  <div id="ia-out" hidden><img id="ia-img" alt="Imagem criada pela IA"></div>
+  <p id="ia-msg" role="status"></p>
+  <button class="main wide" id="ia-go">Criar imagem</button>
+  <button class="main wide" id="ia-use" hidden>Usar esta imagem</button>
+  <div class="two"><button id="ia-again" hidden>Criar outra</button><button id="ia-x">Fechar</button></div>
+  <p class="dim" id="ia-note">Só o que você escrever é enviado para a IA. Evite personagens famosos.</p></dialog>
 <dialog id="d-guide" aria-labelledby="gt"><h2 id="gt">Como bordar</h2><p id="g-need"></p><ol id="g-list"></ol><button class="main wide" id="g-x">Entendi</button></dialog>
 <dialog id="d-model" aria-label="Seu modelo"><div class="bar"><button class="main" id="m-save">PDF para imprimir</button><button id="m-x">Fechar</button></div><p id="m-tip"></p><p id="m-msg" role="status"></p><div id="m-pages"></div></dialog>
 <dialog id="d-img" aria-labelledby="it"><h2 id="it">Segure a imagem para salvar</h2><div id="out"></div><button id="i-x" style="width:100%">Fechar</button></dialog>
@@ -589,6 +600,29 @@ $('m-x').onclick=()=>$('d-model').close();
 $('m-save').onclick=async()=>{const n='modelo-ponto-cruz.pdf',arr=await Promise.all(cur_pg.map(async p=>new Uint8Array(await p.arrayBuffer()))),b=pdf(arr,1654,2339);
   if(dls){try{await dls.save({filename:n,data:b});$('m-msg').textContent='PDF salvo.'}catch(x){$('m-msg').textContent=x?.code==='declined'?'O PDF não foi salvo.':'Não deu para salvar o PDF aqui. Segure o dedo sobre cada página e escolha salvar.'}return}
   URL.revokeObjectURL(pdfURL);pdfURL=URL.createObjectURL(b);if(!open(pdfURL,'_blank')){const a=document.createElement('a');a.href=pdfURL;a.download=n;a.click()}};
+
+/* ---------- criar com IA (só no site, pela função /api/criar) ---------- */
+const IDEAS=['Gatinho com laço','Vaso de girassol','Passarinho no galho','Casinha com jardim'];
+const IAERR={improprio:'Esse pedido não dá para fazer aqui. Tente outra ideia.',protegido:'Não dá para usar personagens, marcas ou pessoas famosas. Descreva de outro jeito, como “ratinho de vestido vermelho”.',confuso:'Não entendi o pedido. Escreva o que quer ver no desenho, como “coelho com cenoura”.',
+  limite:'Você já criou as 15 imagens de hoje. Volte amanhã ou escolha uma imagem sua.',cota:'As criações de hoje acabaram para todo mundo. Volte amanhã ou escolha uma imagem sua.',falhou:'A IA não respondeu agora. Espere um pouquinho e tente de novo.'};
+let iaPic=null,iaBusy=false;
+if(!inApp&&location.protocol.startsWith('http'))fetch('api/criar').then(r=>r.ok?r.json():null).then(o=>{if(o?.ativo===true)$('ia').hidden=false}).catch(()=>{});
+$('ia-ideas').innerHTML=IDEAS.map(t=>`<button>${t}</button>`).join('');
+function iaView(v){ // 'ask' | 'busy' | 'done'
+  iaBusy=v==='busy';$('ia-ask').hidden=v!=='ask';$('ia-out').hidden=v!=='done';$('ia-go').hidden=v==='done';$('ia-go').disabled=iaBusy;$('ia-go').textContent=iaBusy?'Criando…':'Criar imagem';$('ia-use').hidden=$('ia-again').hidden=v!=='done';$('ia-note').hidden=v!=='ask'}
+$('ia').onclick=()=>{iaPic=null;iaView('ask');$('ia-msg').textContent='';$('d-ia').showModal()};
+$('ia-ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('ia-text').value=b.textContent;iaGo()}};
+$('ia-text').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();iaGo()}};
+let iaRun=0;
+async function iaGo(){const pedido=$('ia-text').value.trim();if(iaBusy)return;if(pedido.length<2){$('ia-msg').textContent='Escreva o que você quer bordar.';$('ia-text').focus();return}
+  const me=++iaRun;$('ia-text').blur();iaView('busy');$('ia-msg').textContent=`Desenhando “${pedido}”. Leva alguns segundos.`;
+  let o;try{const r=await fetch('api/criar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pedido})});o=await r.json();if(o.imagem)iaPic=await img('data:image/jpeg;base64,'+o.imagem)}catch(e){o={erro:'falhou'}}
+  if(me!==iaRun)return;
+  if(!o.imagem){iaView('ask');$('ia-msg').textContent=IAERR[o.erro]||IAERR.falhou;return}
+  $('ia-img').src=iaPic.src;iaView('done');$('ia-msg').textContent=o.restam>0?`Você ainda pode criar ${o.restam} ${o.restam===1?'imagem':'imagens'} hoje.`:'Esta foi a sua última imagem de hoje.'}
+$('ia-go').onclick=iaGo;$('ia-again').onclick=()=>{iaView('ask');$('ia-msg').textContent=''};
+$('ia-x').onclick=()=>$('d-ia').close();$('d-ia').addEventListener('close',()=>{iaRun++;iaBusy=false});
+$('ia-use').onclick=()=>{const c=mk(iaPic.width,iaPic.height),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(iaPic,0,0);$('d-ia').close();start(c)};
 function pdf(J,w,h){const en=new TextEncoder(),out=[],off=[];let n=0;const add=x=>{const b=typeof x==='string'?en.encode(x):x;out.push(b);n+=b.length},ob=(i,...p)=>{off[i]=n;add(i+' 0 obj\n');p.forEach(add);add('\nendobj\n')};
   add('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,`<</Type/Pages/Count ${J.length}/Kids[${J.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
   J.forEach((b,i)=>{const o=3+i*3,s='q 595 0 0 842 0 0 cm /I Do Q';ob(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${o+1} 0 R>>>>/Contents ${o+2} 0 R>>`);
