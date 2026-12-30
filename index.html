@@ -142,7 +142,7 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
 </style>
 <section class="sec">
   <h2>Linhas para comprar</h2>
-  <p class="dim">Os números são da marca DMC. Toque em uma cor para trocar ou retirar.</p>
+  <p class="dim">Os números são da marca DMC. Toque em uma cor para trocar ou para não bordar.</p>
   <ul id="list"></ul>
 </section>
 <section class="sec">
@@ -171,7 +171,8 @@ footer{padding-top:18px;font-size:14px;color:var(--dim)}footer a{color:inherit}
   <div class="two"><button id="cut-undo">Desfazer</button><button class="main" id="cut-ok">Criar modelo</button></div>
 </dialog>
 <dialog id="d-col" aria-labelledby="dt"><h2 id="dt"></h2>
-  <button id="c-merge" style="width:100%">Retirar esta cor</button>
+  <button class="wide" id="c-skip">Não bordar: usar o fundo do tecido</button>
+  <button class="wide" id="c-merge">Juntar com a cor mais parecida</button>
   <p class="lab">Trocar por outra linha</p><div id="near"></div><button id="c-x" style="width:100%">Fechar</button>
 </dialog>
 <dialog id="d-ia" aria-labelledby="iat"><h2 id="iat">O que você quer bordar?</h2>
@@ -222,7 +223,7 @@ const css=a=>`rgb(${a.join()})`;
 
 /* ---------- estado ---------- */
 const FAB=[['Branco',[250,249,245]],['Cru',[238,228,205]],['Azul-claro',[196,216,232]],['Verde-claro',[205,222,196]],['Vermelho',[164,28,44]],['Azul-marinho',[30,42,82]],['Preto',[32,30,32]]];
-const DEF={size:60,cols:10,count:14,fab:0,line:true,text:''};
+const DEF={size:60,cols:10,count:14,fab:0,line:true,text:'',skip:[]}; // skip: linhas que ficam sem bordar, com o tecido aparecendo
 let S={...DEF},src=null,mask=null,whole=false,sample=true;
 let W=0,H=0,grid=new Uint8Array(0),pal=[],edited=false,stack=[];
 let tab='sim',pen=false,cur=0,V={s:1,x:0,y:0,fit:1},R={x:0,y:0,s:1};
@@ -273,6 +274,7 @@ function generate(){
   if(one){const lightFab=FAB[S.fab][1].reduce((a,b)=>a+b,0)>380,keep=lightFab?dark:P.length-1-dark;if(P.length>1){for(let i=0;i<grid.length;i++)if(grid[i]!==E&&grid[i]!==keep)grid[i]=254}dark=keep}
   if(o){const g=grid.slice();for(let i=0;i<g.length;i++)if(g[i]===E&&nb(i).some(j=>g[j]!==E))grid[i]=dark}
   if(one)for(let i=0;i<grid.length;i++)if(grid[i]===254)grid[i]=E;
+  const off=P.map(i=>S.skip.some(c=>d2(DMC[i].lab,DMC.find(d=>d.c===c).lab)<.0025));if(off.some(Boolean))for(let i=0;i<grid.length;i++)if(grid[i]!==E&&off[grid[i]])grid[i]=E;
   addText(P);
   const ct=P.map(()=>0);for(const v of grid)if(v!==E)ct[v]++;const ord=P.map((_,i)=>i).filter(i=>ct[i]).sort((a,b)=>ct[b]-ct[a]),mp=[];ord.forEach((v,i)=>mp[v]=i);
   pal=ord.map((v,i)=>({d:P[v],s:i}));grid=grid.map(v=>v===E?E:mp[v]);cur=0;edited=false;return true}
@@ -379,9 +381,10 @@ const cm=n=>nf(n*cell()/10,1);
 
 function effort(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length,h=t/120+u*.25,lv=t<=1500&&u<=8?'fácil':t<=4000&&u<=14?'médio':'difícil',n=h<10?Math.max(1,Math.round(h)):Math.round(h/5)*5;return{lv,line:`Nível ${lv}, cerca de ${n} ${n===1?'hora':'horas'} de bordado.`}}
 function press(id,at,v){qa('button',$(id)).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[at])===String(v)))}
+const likeFab=d=>d2(d.lab,lab(...FAB[S.fab][1]))<.0064;
 function panel(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length;
   $('facts').innerHTML=`<b>${cm(W)} × ${cm(H)} cm</b><p>${effort().line}</p><p>${nf(t)} cruzinhas.${effort().lv==='difícil'?' Para facilitar, diminua o tamanho ou as cores.':''}</p>`;
-  $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}</span></span><span class="r"><b>${m} ${m>1?'meadas':'meada'}</b><span class="dim">${nf(n)} pontos</span></span></button></li>`}).join('');
+  $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}${likeFab(d)?', quase igual ao tecido':''}</span></span><span class="r"><b>${m} ${m>1?'meadas':'meada'}</b><span class="dim">${nf(n)} ${n===1?'ponto':'pontos'}</span></span></button></li>`}).join('')+S.skip.map(c=>{const d=DMC.find(d=>d.c===c);return`<li><button data-skip="${c}"><span class="sw" style="background:${d.h}"></span><span><b>${d.n[0].toUpperCase()+d.n.slice(1)}</b><span class="dim">fica no fundo do tecido</span></span><span class="r" style="color:var(--act)">Bordar</span></button></li>`}).join('');
   $('chips').innerHTML=`<button data-i="${E}" aria-pressed="${cur===E}" style="font-size:13px;line-height:1.1">sem ponto</button>`+pal.map((p,i)=>{const d=DMC[p.d];return`<button data-i="${i}" aria-pressed="${cur===i}" aria-label="DMC ${d.c}, ${d.n}" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</button>`}).join('');
   $('sample').hidden=!sample;$('resume').hidden=!sample||!saved;$('recut').hidden=sample}
 function sync(){qa('button',$('lev')).forEach(b=>b.textContent=Math.round(b.dataset.n*cell()/10)+' cm');if($('text')!==document.activeElement)$('text').value=S.text||'';$('count').value=S.count;$('line').checked=S.line;$('line-w').hidden=whole;$('cols').value=S.cols;$('cols-o').textContent=S.cols;press('lev','n',S.size);press('fabs','f',S.fab);$('undo').hidden=!stack.length}
@@ -484,7 +487,7 @@ $('what').onclick=e=>{const b=e.target.closest('button');if(b){D.whole=b.dataset
 $('tool').onclick=e=>{const b=e.target.closest('button');if(b){D.tool=b.dataset.t;cutSync()}};
 $('cut-undo').onclick=()=>{D.mask=D.un.pop()||D.mask;cutSync();drawCut()};
 $('cut-ok').onclick=()=>{const o={src,mask,whole};src=D.src;mask=D.mask;whole=D.whole;if(!box()){({src,mask,whole}=o);cmsg('Não sobrou nada para bordar. Use Recuperar ou Desfazer.');return}
-  if(D.fresh)stack=[];else stack=[];if(sample){S.text=$('text').value;if(S.size===EX.size&&S.cols===EX.cols){S.size=DEF.size;S.cols=DEF.cols}}sample=false;edited=false;srcURL=src.toDataURL('image/jpeg',.85);const h=mk(Math.round(src.width/2),Math.round(src.height/2));h.getContext('2d').drawImage(mask,0,0,h.width,h.height);maskURL=h.toDataURL('image/png');
+  stack=[];if(D.fresh)S.skip=[];if(sample){S.text=$('text').value;if(S.size===EX.size&&S.cols===EX.cols){S.size=DEF.size;S.cols=DEF.cols}}sample=false;edited=false;srcURL=src.toDataURL('image/jpeg',.85);const h=mk(Math.round(src.width/2),Math.round(src.height/2));h.getContext('2d').drawImage(mask,0,0,h.width,h.height);maskURL=h.toDataURL('image/png');
   $('d-cut').close();setTab('sim');generate();all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})};
 $('d-cut').addEventListener('close',()=>{D=null;ring=null});
 $('recut').onclick=()=>{const m=mk(src.width,src.height);m.getContext('2d').drawImage(mask,0,0,m.width,m.height);D={src,mask:m,whole,un:[],tool:'del'};openCut()};
@@ -527,7 +530,9 @@ $('text').oninput=e=>{S.text=e.target.value;regen()};$('text').onkeydown=e=>{if(
 $('fabs').innerHTML=FAB.map(([n,c],i)=>`<button data-f="${i}" aria-label="${n}" title="${n}" style="background:${css(c)}"></button>`).join('');
 $('fabs').onclick=e=>{const b=e.target.closest('button');if(b){S.fab=+b.dataset.f;S.cols===1&&!edited?regen():all()}};
 let sel=0;
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;const d=DMC[pal[sel].d];$('dt').textContent=`DMC ${d.c}, ${d.n}`;$('c-merge').disabled=counts().filter(Boolean).length<2;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.skip){S.skip=S.skip.filter(c=>c!==b.dataset.skip);regen();return}
+  sel=+b.dataset.i;const d=DMC[pal[sel].d];$('dt').textContent=`DMC ${d.c}, ${d.n}`;$('c-merge').disabled=$('c-skip').disabled=counts().filter(Boolean).length<2;$('c-skip').classList.toggle('main',likeFab(d));
   const near=nearest(d.lab,25).slice(1),base=['310','Blanc','321','666','740','973','702','699','995','797','333','718','603','433','738','414'].map(c=>DMC.findIndex(d=>d.c===c));
   $('near').innerHTML=[...new Set([...near,...base])].filter(i=>i>=0&&i!==pal[sel].d).map(i=>`<button data-d="${i}" title="${DMC[i].n}" style="background:${DMC[i].h};color:${ink(DMC[i].rgb)}">${DMC[i].c}</button>`).join('');$('d-col').showModal();$('near').scrollTop=0};
 function replace(a,b){for(let i=0;i<grid.length;i++)if(grid[i]===a)grid[i]=b}
@@ -636,6 +641,8 @@ async function iaGo(){const pedido=$('ia-text').value.trim();if(iaBusy)return;if
 $('ia-go').onclick=iaGo;$('ia-again').onclick=()=>{iaView('ask');$('ia-msg').textContent=''};
 $('ia-x').onclick=()=>$('d-ia').close();$('d-ia').addEventListener('close',()=>{iaRun++;iaBusy=false});
 $('ia-use').onclick=()=>{const c=mk(iaPic.width,iaPic.height),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(iaPic,0,0);$('d-ia').close();start(c)};
+
+$('c-skip').onclick=()=>{push();const d=DMC[pal[sel].d];replace(sel,E);S.skip=[...S.skip.filter(c=>c!==d.c),d.c];$('d-col').close();all();say(`Pronto: DMC ${d.c} não vai ser bordada. Ali fica o fundo do tecido.`)};
 function pdf(J,w,h){const en=new TextEncoder(),out=[],off=[];let n=0;const add=x=>{const b=typeof x==='string'?en.encode(x):x;out.push(b);n+=b.length},ob=(i,...p)=>{off[i]=n;add(i+' 0 obj\n');p.forEach(add);add('\nendobj\n')};
   add('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,`<</Type/Pages/Count ${J.length}/Kids[${J.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
   J.forEach((b,i)=>{const o=3+i*3,s='q 595 0 0 842 0 0 cm /I Do Q';ob(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${o+1} 0 R>>>>/Contents ${o+2} 0 R>>`);
