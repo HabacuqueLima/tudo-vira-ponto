@@ -101,6 +101,7 @@ summary::before{content:"+";width:22px;font-size:20px}details[open]>summary::bef
 
 <section class="sec">
   <p class="dim" id="sample">Esta ovelha é só um exemplo. Escolha a sua imagem lá em cima.</p>
+  <button class="wide" id="resume" hidden>Abrir meu último modelo</button>
   <h2>2. Ajuste como quiser</h2>
   <div class="f"><div class="lab">Tamanho do bordado</div><div class="seg" id="lev"><button data-n="30"></button><button data-n="45"></button><button data-n="60"></button><button data-n="80"></button><button data-n="100"></button></div></div>
   <div class="f"><label class="lab" for="cols">Quantas cores de linha</label><div class="step"><button id="c-less" aria-label="Menos cores">−</button><input type="range" id="cols" min="1" max="20"><button id="c-more" aria-label="Mais cores">+</button><b id="cols-o"></b></div></div>
@@ -382,7 +383,7 @@ function panel(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).l
   $('facts').innerHTML=`<b>${cm(W)} × ${cm(H)} cm</b><p>${effort().line}</p><p>${nf(t)} cruzinhas.${effort().lv==='difícil'?' Para facilitar, diminua o tamanho ou as cores.':''}</p>`;
   $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}</span></span><span class="r"><b>${m} ${m>1?'meadas':'meada'}</b><span class="dim">${nf(n)} pontos</span></span></button></li>`}).join('');
   $('chips').innerHTML=`<button data-i="${E}" aria-pressed="${cur===E}" style="font-size:13px;line-height:1.1">sem ponto</button>`+pal.map((p,i)=>{const d=DMC[p.d];return`<button data-i="${i}" aria-pressed="${cur===i}" aria-label="DMC ${d.c}, ${d.n}" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</button>`}).join('');
-  $('sample').hidden=!sample;$('recut').hidden=sample}
+  $('sample').hidden=!sample;$('resume').hidden=!sample||!saved;$('recut').hidden=sample}
 function sync(){qa('button',$('lev')).forEach(b=>b.textContent=Math.round(b.dataset.n*cell()/10)+' cm');if($('text')!==document.activeElement)$('text').value=S.text||'';$('count').value=S.count;$('line').checked=S.line;$('line-w').hidden=whole;$('cols').value=S.cols;$('cols-o').textContent=S.cols;press('lev','n',S.size);press('fabs','f',S.fab);$('undo').hidden=!stack.length}
 const say=t=>$('msg').textContent=t;
 const hint=()=>say(tab==='chart'?(pen?'Escolha a cor e passe o dedo nos pontos.':'Cada quadradinho é uma cruzinha.'):tab==='sim'?'Aproxime para ver os fios.':'');
@@ -651,8 +652,10 @@ const rh=new ResizeObserver(hem);
 $('cafe').href=CAFE;$('pix-key').textContent=PIX;
 $('pix').onclick=async()=>{const how='No app do seu banco, entre em Pix, escolha pagar com chave e cole.';try{await navigator.clipboard.writeText(PIX);$('pix-msg').textContent='Chave copiada! '+how}
   catch(e){getSelection().selectAllChildren($('pix-key'));let ok=false;try{ok=document.execCommand('copy')}catch(x){}$('pix-msg').textContent=ok?'Chave copiada! '+how:'Segure o dedo sobre a chave acima para copiar. '+how}};
-(async()=>{if(!await load()){src=exemplo();mask=alphaOf(src);S={...DEF,...EX};generate();
-    try{const o=JSON.parse(localStorage.getItem('ponto-cruz-1'));if(o?.img){const im=await img(o.img);setTimeout(()=>start(toC(im)),300)}}catch(e){}}
+// ao abrir ou recarregar, sempre começa no exemplo; o último modelo fica a um toque
+let saved=false;try{saved=!!localStorage.getItem(KEY)}catch(e){}
+$('resume').onclick=async()=>{if(await load()){stack=[];setTab('sim');all(true);scrollTo({top:document.querySelector('main').offsetTop,behavior:'smooth'})}else{saved=false;panel();say('Não consegui abrir o último modelo.')}};
+(async()=>{src=exemplo();mask=alphaOf(src);S={...DEF,...EX};generate();
   press('tabs','v',tab);all(true);lw=cv.clientWidth;lh=cv.clientHeight;ro.observe(cv);rh.observe($('hem'));hint()})();
 }
 </script>
