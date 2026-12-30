@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tudo Vira Ponto</title>
-<meta name="claude:search" content="Tudo Vira Ponto transforma uma foto em pixel art para bordar em ponto cruz, em português. A pessoa tira ou escolhe uma foto, o app recorta o sujeito e retira o fundo, e ela escolhe o tamanho e de 1 a 20 cores de linha. Permite pôr um nome ou frase, estima o tempo de bordado e ensina a bordar passo a passo. Mostra o bordado pronto com textura de fio sobre tecido, o gráfico com símbolos e as linhas DMC, e salva PDF e imagem. Visual branco, claro e leve, com detalhes em vermelho. Cross stitch pattern maker, pixel art, removedor de fundo.">
+<meta name="claude:search" content="Tudo Vira Ponto transforma uma foto em pixel art para bordar em ponto cruz, em português. A pessoa tira ou escolhe uma foto, o app recorta o sujeito e retira o fundo, e ela escolhe o tamanho e de 1 a 20 cores de linha. Permite pôr um nome ou frase, mostra o nível de dificuldade e ensina a bordar passo a passo. Mostra o bordado pronto com textura de fio sobre tecido, o gráfico com símbolos e as linhas DMC, e salva PDF e imagem. Visual branco, claro e leve, com detalhes em vermelho. Cross stitch pattern maker, pixel art, removedor de fundo.">
 <meta name="description" content="Transforme fotos e desenhos em modelos de ponto cruz, de graça e direto no celular.">
 <meta property="og:title" content="Tudo Vira Ponto">
 <meta property="og:description" content="Transforme fotos e desenhos em modelos de ponto cruz, de graça e direto no celular.">
@@ -379,11 +379,11 @@ const strands=()=>S.count<14?3:2;
 const skeins=n=>Math.max(1,Math.ceil(n*4.83*cell()*strands()*1.35/48000)); // meada: 8 m x 6 fios
 const cm=n=>nf(n*cell()/10,1);
 
-function effort(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length,h=t/120+u*.25,lv=t<=1500&&u<=8?'fácil':t<=4000&&u<=14?'médio':'difícil',n=h<10?Math.max(1,Math.round(h)):Math.round(h/5)*5;return{lv,line:`Nível ${lv}, cerca de ${n} ${n===1?'hora':'horas'} de bordado.`}}
+function effort(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length,lv=t<=1500&&u<=8?'fácil':t<=4000&&u<=14?'médio':'difícil';return{lv,line:`Nível ${lv}, ${nf(t)} cruzinhas.`}}
 function press(id,at,v){qa('button',$(id)).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[at])===String(v)))}
 const likeFab=d=>d2(d.lab,lab(...FAB[S.fab][1]))<.0064;
 function panel(){const c=counts(),t=c.reduce((a,b)=>a+b,0),u=c.filter(Boolean).length;
-  $('facts').innerHTML=`<b>${cm(W)} × ${cm(H)} cm</b><p>${effort().line}</p><p>${nf(t)} cruzinhas.${effort().lv==='difícil'?' Para facilitar, diminua o tamanho ou as cores.':''}</p>`;
+  $('facts').innerHTML=`<b>${cm(W)} × ${cm(H)} cm</b><p>${effort().line}</p>${effort().lv==='difícil'?'<p>Para facilitar, diminua o tamanho ou as cores.</p>':''}`;
   $('list').innerHTML=pal.map((p,i)=>({p,i,n:c[i]})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(({p,i,n})=>{const d=DMC[p.d],m=skeins(n);return`<li><button data-i="${i}"><span class="sw" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</span><span><b>DMC ${d.c}</b><span class="dim">${d.n}${likeFab(d)?', quase igual ao tecido':''}</span></span><span class="r"><b>${m} ${m>1?'meadas':'meada'}</b><span class="dim">${nf(n)} ${n===1?'ponto':'pontos'}</span></span></button></li>`}).join('')+S.skip.map(c=>{const d=DMC.find(d=>d.c===c);return`<li><button data-skip="${c}"><span class="sw" style="background:${d.h}"></span><span><b>${d.n[0].toUpperCase()+d.n.slice(1)}</b><span class="dim">fica no fundo do tecido</span></span><span class="r" style="color:var(--act)">Bordar</span></button></li>`}).join('');
   $('chips').innerHTML=`<button data-i="${E}" aria-pressed="${cur===E}" style="font-size:13px;line-height:1.1">sem ponto</button>`+pal.map((p,i)=>{const d=DMC[p.d];return`<button data-i="${i}" aria-pressed="${cur===i}" aria-label="DMC ${d.c}, ${d.n}" style="background:${d.h};color:${ink(d.rgb)}">${SYM[p.s]}</button>`}).join('');
   $('sample').hidden=!sample;$('resume').hidden=!sample||!saved;$('recut').hidden=sample}
